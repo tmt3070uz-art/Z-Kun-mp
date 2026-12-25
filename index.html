@@ -281,6 +281,14 @@ const V=(x,y,z)=>new T.Vector3(x,y,z),q=(a,b)=>new T.Quaternion().setFromUnitVec
 const GH={},IK=(B,i,S0,E,H,T_,pole)=>{const l1=E.distanceTo(S0),l2=H.distanceTo(E),u=T_.clone().sub(S0),d=Math.min(u.length(),l1+l2-.002);u.normalize();
  const x=(l1*l1-l2*l2+d*d)/(2*d),y=Math.sqrt(Math.max(0,l1*l1-x*x)),n=pole.addScaledVector(u,-pole.dot(u)).normalize(),E2=S0.clone().addScaledVector(u,x).addScaledVector(n,y),W=S0.clone().addScaledVector(u,d);
  const a=q(E.clone().sub(S0),E2.clone().sub(S0));B[i].quaternion.copy(a);B[i+1].quaternion.copy(a).invert().multiply(q(H.clone().sub(E),W.sub(E2)))};
+// o'yinda: ikkala qo'l qurolni ushlab turadi (har bir persanaj uchun)
+window.armIK=p=>{const B=p.B,h=p.g.userData.hand,id=parseInt(p.g.userData.key);if(!B||!(id>=0))return;
+ const sup=GH[id]||(GH[id]=gunModel(id,new T.Group()).h),par=B[6].parent,o=V(0,1.22,0);
+ p.g.updateMatrixWorld(true);const at=v=>par.worldToLocal(h.localToWorld(v)).add(o);
+ const rl=p.rl>0?Math.sin(Math.min(1,p.rl/1.8)*3.14):0;
+ const right=at(V(0,-.1,.1)),left=at(sup[2]>0?V(.035,-.12,.09):V(sup[0],sup[1]+.02-rl*.2,Math.max(sup[2],-.22)+rl*.12));
+ IK(B,6,V(.29,1.46,0),V(.36,1.16,.06),V(.09,1.12,.28),left,V(.6,-1,-.1));
+ IK(B,8,V(-.29,1.46,0),V(-.3,1.13,.26),V(0,1.12,.56),right,V(-1,-.7,-.4))};
 window.lobbyPose=p=>{const B=p.B,h=p.g.userData.hand;if(!B)return;
  const id=parseInt(p.g.userData.key)||0,sup=GH[id]||(GH[id]=gunModel(id,new T.Group()).h),pistol=sup[2]>0;
  // o'ng qo'l tepkida, chap qo'l old qismda, stvol pastga-chapga
