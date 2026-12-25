@@ -580,6 +580,15 @@ function ptex(base,kind){const c=document.createElement('canvas');c.width=c.heig
  if(kind=='metal')for(let x=0;x<128;x+=12){g.fillStyle='#0003';g.fillRect(x,0,4,128);g.fillStyle='#fff2';g.fillRect(x+4,0,2,128)}
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 let mapLoaded=false;
+// yangi xarita: GLB o'zgartirilmasdan; bir xil material bo'laklari tezlik uchun birlashtiriladi
+async function glbMap(){const bin=Uint8Array.from(atob(window.MAPGZ),c=>c.charCodeAt(0));
+ const buf=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ new T.GLTFLoader().parse(buf,'',gl=>{const G={},v=new T.Vector3();gl.scene.updateMatrixWorld(true);
+  gl.scene.traverse(o=>{if(!o.isMesh)return;const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld);g.computeBoundingBox();g.boundingBox.getCenter(v);
+   const k=o.material.uuid+','+Math.floor(v.x/40)+','+Math.floor(v.z/40);(G[k]||(G[k]={m:o.material,l:[]})).l.push(g)});
+  for(const{m,l}of Object.values(G)){const pos=new Float32Array(l.reduce((n,g)=>n+g.attributes.position.count*3,0));let n=0;for(const g of l){pos.set(g.attributes.position.array,n);n+=g.attributes.position.count*3}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.computeVertexNormals();
+   const o=new T.Mesh(g,new T.MeshLambertMaterial({color:m.color.clone().convertLinearToSRGB(),side:2,transparent:m.transparent,opacity:m.opacity}));o.position.y=.2;o.updateMatrixWorld(true);S.add(o);walls.push(o)}},e=>alert('Xarita yuklanmadi: '+e.message))}
 function loadMap(i){if(mapLoaded)return;mapLoaded=true;mapI=i;const M=PM();
  for(const o of S.children)if(!o.isLight&&o!==C&&o!==self)o.visible=false;
  walls.length=0;solids.length=0;shops.length=0;for(const k in hash)delete hash[k];grid.fill(0);
@@ -589,6 +598,7 @@ function loadMap(i){if(mapLoaded)return;mapLoaded=true;mapI=i;const M=PM();
  const metalMap=i==1,TEXS=[ptex('#6d6f72'),ptex(i==2?'#a98a62':'#6f8f4a',i==2?'plank':''),ptex('#a98a62','plank'),null,ptex('#8a5348','brick'),
   ptex(metalMap?'#3f6e8c':'#d8c9a3',metalMap?'metal':''),ptex(metalMap?'#a4503c':'#7fa7b8',metalMap?'metal':'plank'),ptex(metalMap?'#56784a':'#c9a45c',metalMap?'metal':''),ptex('#b9b6ad','brick')];
  const floor=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({map:ptex(i==3?'#b59f76':i==2?'#3b7fa6':'#8b8a80')}));floor.material.map.repeat.set(100,100);floor.rotation.x=-Math.PI/2;floor.position.y=i==2?-8:-.04;S.add(floor);walls.push(floor);
+ if(M.glb){floor.position.y=-1.2;glbMap()}
  if(0){const r=M.r,d=new T.Mesh(new T.PlaneGeometry(r[1]-r[0],r[3]-r[2]),new T.MeshLambertMaterial({map:ptex('#a98a62','plank')}));d.material.map.repeat.set((r[1]-r[0])/3,(r[3]-r[2])/3);d.rotation.x=-Math.PI/2;d.position.set((r[0]+r[1])/2,-.03,(r[2]+r[3])/2);S.add(d);walls.push(d)}
  for(const d of M.n=='Crash'?[]:M.m){const P_=dec(d.p,Int16Array),pos=Float32Array.from(P_,v=>v/100),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.computeVertexNormals();
   const n=g.attributes.normal,uv=new Float32Array(pos.length/3*2);for(let v=0;v<pos.length/3;v++){const nx=Math.abs(n.getX(v)),ny=Math.abs(n.getY(v)),nz=Math.abs(n.getZ(v)),a=v*3;
@@ -797,8 +807,8 @@ function anim0(p,dt){const B=p.B;if(!B||!dt)return;const b=p.g.children[0],q_=p.
  if(d<1)p.ph=(p.ph||0)+d*2.6*fw;p.die=L(p.die||0,p.hp<=0?1:0,6);p.crk=L(p.crk||0,p.cr&&m<.3?1:0,8);
  const k=p.die,c=p.crk,s=Math.sin(p.ph||0),co=Math.cos(p.ph||0),br=Math.sin(performance.now()/500)*.015;
  [[1,s,co],[3,-s,-co]].forEach(([h,a,q])=>{const front=h==1;
-  B[h].rotation.x=-a*(p.ch<NCH?.65:.45)*m-c*(front?1.35:.1)-k*(front?.9:.3);
-  B[h+1].rotation.x=Math.max(0,q)*(p.ch<NCH?1.15:.7)*m+.05+c*(front?1.4:1.5)+k*1.4});
+  B[h].rotation.x=-a*.65*m-c*(front?1.35:.1)-k*(front?.9:.3);
+  B[h+1].rotation.x=Math.max(0,q)*1.15*m+.05+c*(front?1.4:1.5)+k*1.4});
  B[0].position.y=.95+Math.abs(co)*.05*m-.03*m-c*.36-k*.25;b.rotation.x=-1.5*k*k;b.position.y=.18*k;
  const rec=p.shot>0?(p.shot-=dt,.07):0,rl=p.rl>0?Math.sin(Math.min(1,p.rl/1.8)*3.14):0;
  B[5].rotation.set(m*.14+c*.12+br-rec,s*.09*m,0);
