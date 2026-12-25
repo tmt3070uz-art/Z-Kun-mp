@@ -9,6 +9,7 @@ chGeo=function(i){if(G[i])return G[i];const g=geo0(i).clone(),P=g.attributes.pos
  for(let v=0;v<P.count;v++){const x=P.getX(v),y=P.getY(v),m=W.getX(v)>=W.getY(v)?I.getX(v):I.getY(v);
   const set=(a,b,w)=>{I.setXYZW(v,a,b,0,0);W.setXYZW(v,1-w,w,0,0)};
   if(![0,5,10,11].includes(m))continue;
+  if([[I.getX(v),W.getX(v)],[I.getY(v),W.getY(v)]].some(([q,w])=>q>=6&&q<=9&&w>.02))continue; // qo‘lga bog‘langan nuqtalar uzilmaydi
   if(y>head-.12&&Math.abs(x)<.24){if(y>head-.04)set(10,16,cl((y-head+.04)/.08));else set(11,10,cl((y-head+.12)/.08))}
   else if(y>1.32&&Math.abs(x)>.09&&Math.abs(x)<.3)set(11,x>0?18:19,.6*cl((Math.abs(x)-.09)/.12));
   else if(y>.82&&y<1.02)set(m,17,.7*cl(1-Math.abs(y-.92)/.1))}

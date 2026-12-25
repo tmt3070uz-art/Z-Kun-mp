@@ -10,7 +10,9 @@ window.lobbyPose=p=>{prev&&prev(p);const B=p.B;if(!B||B.length<20)return;
  const u=(performance.now()/10000+(p.g.id%5)*.13)%1*F.length,i=u|0,a=F[i],c=F[(i+1)%F.length],t=u-i,
   P=a.map((v,k)=>v.map((n,j)=>n+(c[k][j]-n)*t)),W={};
  const set=(k,par,q)=>{W[k]=q;B[k].quaternion.copy(par==null?q:W[par].clone().invert().multiply(q))};
- const aim=(k,par,a_,c_)=>set(k,par,new T.Quaternion().setFromUnitVectors(R[k],dir(P[a_],P[c_])));
+ // burilish ota suyakka nisbatan hisoblanadi, shunda qo‘l va oyoq buralib qolmaydi
+ const aim=(k,par,a_,c_)=>{const d=dir(P[a_],P[c_]);if(k==6||k==8){d.x*=.45;d.normalize()} // tirsak tanaga yaqinroq
+  d.applyQuaternion(W[par].clone().invert());set(k,par,W[par].clone().multiply(new T.Quaternion().setFromUnitVectors(R[k],d)))};
  const chest=basis(dir(P[14],P[11]),dir(P[2],P[3]));
  set(0,null,new T.Quaternion());set(5,0,new T.Quaternion().setFromUnitVectors(UP,dir(P[1],P[2])));
  set(17,0,new T.Quaternion());set(11,5,chest);
@@ -26,7 +28,7 @@ window.lobbyPose=p=>{prev&&prev(p);const B=p.B;if(!B||B.length<20)return;
  // qurol: o'ng qo'lda, yelkaga tiralgan
  const h=p.g.userData.hand,m=new T.Vector3(-.12,.8,-.58).normalize(),
   q=new T.Quaternion().setFromEuler(new T.Euler(Math.asin(m.y),Math.atan2(-m.x,-m.z),0,'YXZ')),
-  o=at(15).sub(new T.Vector3(0,-.1,.1).applyQuaternion(q)),bq=b.getWorldQuaternion(new T.Quaternion()),
+  o=at(15).add(at(15).sub(at(9)).setLength(.07)).sub(new T.Vector3(0,-.1,.1).applyQuaternion(q)),bq=b.getWorldQuaternion(new T.Quaternion()),
   pq=h.parent.getWorldQuaternion(new T.Quaternion()).invert();
  h.quaternion.copy(pq.multiply(bq).multiply(q));h.position.copy(h.parent.worldToLocal(b.localToWorld(o)));
 };})();
