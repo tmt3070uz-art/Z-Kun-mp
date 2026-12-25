@@ -218,7 +218,7 @@ const cd=onClientData;onClientData=function(d){if(d.t=='cr'){cr[d.id]=d.v;return
 // pastga qaraganda tanlangan persanaj tanasi
 let body=null;
 function mine(){const p={g:mate(),hp:100,yaw:0};skin(p,myCh);S.add(p.g);const g=p.sk.geometry.clone(),ix=g.index.array,y=g.attributes.position,si=g.attributes.skinIndex,keep=[];
- for(let i=0;i<ix.length;i+=3){const t=[ix[i],ix[i+1],ix[i+2]];if(t.every(v=>(myCh<NCH||Math.abs(y.getX(v))<.24&&y.getZ(v)>-.1)&&y.getY(v)<1.06&&[si.getX(v),si.getY(v)].every(q=>q<6||q==12||q==13)))keep.push(...t)}
+ for(let i=0;i<ix.length;i+=3){const t=[ix[i],ix[i+1],ix[i+2]];if(t.every(v=>(myCh<NCH||Math.abs(y.getX(v))<.24&&y.getZ(v)>-.1)&&y.getY(v)<1.06&&[si.getX(v),si.getY(v)].every(q=>q<6||q==12||q==13||q==17)))keep.push(...t)}
  g.setIndex(keep);p.sk.geometry=g;p.g.userData.hand.visible=p.g.userData.back.visible=false;const tm=new T.MeshLambertMaterial({color:0x2f3a2c}),ch=new T.Mesh(new T.CylinderGeometry(.17,.15,.42,20),tm),sh=new T.Mesh(new T.SphereGeometry(.17,20,10,0,7,0,1.6),tm);
  ch.position.set(0,1.03,-.02);ch.scale.z=.65;sh.position.set(0,1.24,-.02);sh.scale.set(1,.5,.65);p.g.children[0].add(ch,sh);p.id=myCh;return p}
 // birinchi shaxs qo'llari persanaj rangida
@@ -555,5 +555,5 @@ try{const t=localStorage.getItem('tt_mt');if(t!==null)choose(+t)}catch(e){}
 // botlar faqat shu jangchilarda: Ko'k = MIB, Qizil = Terror
 const ab=addBot;addBot=function(team){ab(team);const p=P['bot'+bseq];if(p){p.cid=pick(MODE=='tdm'?team|0:0)}};
 })();
-</script><script src="guns4.js"></script><script src="muz3.js?v=3"></script><script src="chars.js"></script><script src="hands.js"></script>
+</script><script src="guns4.js"></script><script src="muz3.js?v=3"></script><script src="chars.js"></script><script src="hands.js"></script><script src="skelet.js"></script>
 </body></html>
