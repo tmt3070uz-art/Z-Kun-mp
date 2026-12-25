@@ -11,3 +11,15 @@ const cg=chGeo;chGeo=function(i){const d=CHD[i].r;if(!d)return cg(i);if(CHG[i])r
  g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));g.setIndex(new T.BufferAttribute(dec(d.i,Uint16Array),1));g.computeVertexNormals();return CHG[i]=g};
 const sk=skin;skin=function(p,i){const was=p.ch;sk(p,i);const d=CHD[i]&&CHD[i].r;if(d&&was!==p.ch)p.sk.material=R_[i]||(R_[i]=new T.MeshLambertMaterial({map:new T.TextureLoader().load(d.t),side:2,skinning:true,alphaTest:.3}))};
 })();
+// yangi persanajlar eski persanaj (Tracker) skeletiga mahkamlanadi
+{const base=chGeo,grp=b=>b==1||b==2?1:b==3||b==4?2:b==6||b==7||b==14?3:b==8||b==9||b==15?4:0;let D;
+chGeo=function(i){const g=base(i);if(i<NCH||g.userData.fix)return g;g.userData.fix=1;
+ if(!D){const d=base(4),P=d.attributes.position.array,I=d.attributes.skinIndex.array,W=d.attributes.skinWeight.array;D=[[],[],[],[],[]];
+  for(let v=0;v<P.length/3;v++){const k=W[v*4+1]>W[v*4]?1:0;D[grp(I[v*4+k])].push(v)}D.P=P;D.I=I;D.W=W}
+ const P=g.attributes.position.array,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array;
+ for(let v=0;v<P.length/3;v++){const k=W[v*4+1]>W[v*4]?1:0,G=grp(I[v*4+k]),x=P[v*3],y=P[v*3+1],z=P[v*3+2];
+  if(G==3||G==4){ // qo'l: eski holatga (biroz pastroq) keltiriladi
+   const a=(grp(I[v*4])==G?W[v*4]:0)+(grp(I[v*4+1])==G?W[v*4+1]:0);P[v*3+1]=y-.08*a*Math.max(0,Math.min(1,z/.45))}
+  let best=-1,bd=1e9;for(const q of D[G]){const dx=D.P[q*3]-x,dy=D.P[q*3+1]-y,dz=D.P[q*3+2]-z,d=dx*dx+dy*dy+dz*dz;if(d<bd){bd=d;best=q}}
+  if(best>=0)for(let j=0;j<4;j++){I[v*4+j]=D.I[best*4+j];W[v*4+j]=D.W[best*4+j]}}
+ g.attributes.position.needsUpdate=g.attributes.skinIndex.needsUpdate=g.attributes.skinWeight.needsUpdate=true;g.computeVertexNormals();return g}}
