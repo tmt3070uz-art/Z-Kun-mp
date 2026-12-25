@@ -63,7 +63,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overscroll-beha
 <div id="menu" class="o"><h1>Tungi To‘lqin</h1><div class="card">
 <input id="nick" maxlength="12" placeholder="Ismingiz">
 <div class="sg" id="gm"><button data-v="0" class="sel">🧟 Zombi</button><button data-v="1">⚔️ O‘lim jangi 5×5</button></div>
-<div id="pvpo" style="display:none"><div class="sg" id="mp"><button data-v="0" class="sel">Nuketown</button><button data-v="1">Shipment</button><button data-v="2">Hijacked</button><button data-v="4">Ombor</button><button data-v="new">Katta ombor</button></div>
+<div id="pvpo" style="display:none"><div class="sg" id="mp"><button data-v="0" class="sel">Nuketown</button><button data-v="1">Shipment</button><button data-v="2">Hijacked</button><button data-v="4">Ombor</button><button data-v="new">Katta ombor</button><button data-v="muz">Muz mahalla</button></div>
 <div class="sg" id="tm"><button data-v="0" class="sel">Ko‘k jamoa</button><button data-v="1">Qizil jamoa</button></div></div>
 <div>Persanaj:</div><div class="sg" id="ch" style="flex-wrap:wrap"></div>
 <label>Botlar: <b id="nbv">0</b><input id="nb" type="range" min="0" max="9" value="0"></label>
@@ -530,4 +530,5 @@ try{const t=localStorage.getItem('tt_mt');if(t!==null)choose(+t)}catch(e){}
 // botlar faqat shu jangchilarda: Ko'k = MIB, Qizil = Terror
 const ab=addBot;addBot=function(team){ab(team);const p=P['bot'+bseq];if(p){p.cid=pick(MODE=='tdm'?team|0:0)}};
 })();
-</script></body></html>
+</script><script src="guns.js"></script><script src="muz.js"></script><script src="chars.js"></script>
+</body></html>
