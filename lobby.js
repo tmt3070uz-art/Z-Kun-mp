@@ -5,6 +5,14 @@ basis=(x,y)=>{const z=new T.Vector3().crossVectors(x,y).normalize(),xx=new T.Vec
 // o'yin skeletining boshlang'ich yo'nalishlari
 L=(a,c)=>dir(a,c),R={1:L([.11,.95,0],[.11,.52,0]),2:L([.11,.52,0],[.11,.1,0]),3:L([-.11,.95,0],[-.11,.52,0]),4:L([-.11,.52,0],[-.11,.1,0]),
  6:L([.19,1.45,0],[.28,1.18,.06]),7:L([.28,1.18,.06],[.13,1.133,.235]),8:L([-.19,1.45,0],[-.24,1.17,.12]),9:L([-.24,1.17,.12],[-.098,1.13,.31])};
+// o'ng qo'l: tirsak bukilgan, kaft yelka oldida (ikki suyakli IK)
+function shoulderArm(p,B,W,set,R){const b=p.g.children[0],V=(x,y,z)=>new T.Vector3(x,y,z);
+ p.g.updateMatrixWorld(true);const S=b.worldToLocal(B[8].getWorldPosition(V(0,0,0))),l1=B[9].position.length(),l2=B[15].position.length(),
+  u=V(-.05,-.27,.16),d=Math.min(u.length(),l1+l2-.002);u.normalize();
+ const x=(l1*l1-l2*l2+d*d)/(2*d),y=Math.sqrt(Math.max(0,l1*l1-x*x)),pole=V(-1,-.6,-.4),n=pole.addScaledVector(u,-pole.dot(u)).normalize(),
+  E=S.clone().addScaledVector(u,x).addScaledVector(n,y),H=S.clone().addScaledVector(u,d);
+ const to=(k,par,dir)=>{dir.normalize().applyQuaternion(W[par].clone().invert());set(k,par,W[par].clone().multiply(new T.Quaternion().setFromUnitVectors(R[k],dir)))};
+ to(8,19,E.clone().sub(S));to(9,8,H.sub(E))}
 const prev=window.lobbyPose;
 window.lobbyPose=p=>{prev&&prev(p);const B=p.B;if(!B||B.length<20)return;
  const u=(performance.now()/10000+(p.g.id%5)*.13)%1*F.length,i=u|0,a=F[i],c=F[(i+1)%F.length],t=u-i,
@@ -19,16 +27,20 @@ window.lobbyPose=p=>{prev&&prev(p);const B=p.B;if(!B||B.length<20)return;
  set(10,11,new T.Quaternion().setFromUnitVectors(UP,dir(P[3],P[4])).slerp(I,.5));set(16,10,I.clone());
  set(18,11,chest.clone());set(19,11,chest.clone());
  aim(1,0,5,6);aim(2,1,6,7);aim(3,0,8,9);aim(4,3,9,10);
- aim(6,18,11,12);aim(7,6,12,13);aim(8,19,14,15);aim(9,8,15,16);
+ aim(6,18,11,12);aim(7,6,12,13);shoulderArm(p,B,W,set,R);
  for(const k of[14,15])B[k].quaternion.identity();
  for(const k of[12,13])B[k].quaternion.copy(W[k==12?2:4]).invert();
  B[0].position.y=.95;const b=p.g.children[0];p.g.updateMatrixWorld(true);
  const at=k=>b.worldToLocal(B[k].getWorldPosition(new T.Vector3()));
  B[0].position.y+=.1-Math.min(at(12).y,at(13).y);p.g.updateMatrixWorld(true);
- // qurol: o'ng qo'lda, yelkaga tiralgan
- const h=p.g.userData.hand,m=new T.Vector3(-.12,.8,-.58).normalize(),
-  q=new T.Quaternion().setFromEuler(new T.Euler(Math.asin(m.y),Math.atan2(-m.x,-m.z),0,'YXZ')),
-  o=at(15).add(at(15).sub(at(9)).setLength(.07)).sub(new T.Vector3(0,-.1,.1).applyQuaternion(q)),bq=b.getWorldQuaternion(new T.Quaternion()),
-  pq=h.parent.getWorldQuaternion(new T.Quaternion()).invert();
+ // qurol: o'ng qo'lda, stvoli yelkaga tegib tepaga qaragan
+ const h=p.g.userData.hand,S=at(8),bq=b.getWorldQuaternion(new T.Quaternion()),
+  grip=at(15).add(at(15).sub(at(9)).setLength(.06)),C=S.clone().add(new T.Vector3(-.005,.085,-.01)),
+  m=C.clone().sub(grip).normalize(),q=new T.Quaternion(),o=new T.Vector3();
+ // stvol chizig'i aniq yelka ustidan o'tsin
+ for(let i=0;i<4;i++){q.setFromEuler(new T.Euler(Math.asin(m.y),Math.atan2(-m.x,-m.z),0,'YXZ'));
+  o.copy(grip).sub(new T.Vector3(0,-.1,.1).applyQuaternion(q));
+  m.copy(C).sub(new T.Vector3(0,.02,0).applyQuaternion(q).add(o)).normalize()}
+ const pq=h.parent.getWorldQuaternion(new T.Quaternion()).invert();
  h.quaternion.copy(pq.multiply(bq).multiply(q));h.position.copy(h.parent.worldToLocal(b.localToWorld(o)));
 };})();

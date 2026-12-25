@@ -90,7 +90,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overscroll-beha
 <script src="map1.js"></script>
 <script src="map2.js"></script>
 <script src="fighters.js"></script>
-<script src="data1.js?v=4"></script><script>
+<script src="data1.js?v=5"></script><script>
 (()=>{
 const css=`#menu{display:flex;padding:0;overflow:hidden;background:linear-gradient(#8d6f9d,#e3b3bd 45%,#eee3ee 58%,#4a3d55);touch-action:manipulation}
 #lv{position:absolute;inset:0;width:100%;height:100%}
@@ -489,5 +489,5 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000)
  for(const w of W)w.m.forEach((m,k)=>m.visible=k<w.n);
  if(isHost&&my()&&(sync+=dt)>.3){sync=0;send({t:'bq',n:W.map(w=>w.n)})}}
 requestAnimationFrame(tick)})();
-</script><script src="guns4.js"></script><script src="muz3.js?v=3"></script><script src="hands.js"></script><script src="skelet.js"></script><script src="lobby.js"></script>
+</script><script src="guns4.js?v=5"></script><script src="muz3.js?v=3"></script><script src="hands.js"></script><script src="skelet.js"></script><script src="lobby.js?v=5"></script>
 </body></html>

@@ -122,6 +122,7 @@ function gunModel(i,g){
   pins=()=>{for(const z of[-.1,.07])for(const x of[-.043,.043])B(.006,.014,.014,st,x,-.015,z);B(.006,.03,.085,st,.043,.015,-.05);B(.016,.016,.05,st,.052,.028,.03,bolt)};
  part(new T.TorusGeometry(.03,.005,8,16,Math.PI*1.3),k,0,-.062,.025,g).rotation.set(Math.PI,Math.PI/2,0);B(.008,.036,.008,st,0,-.06,.035);
  if(GM[i]){const d=GM[i];g.children.slice(-2).forEach(o=>o.visible=false);part(...gmMesh(i+'b',d.b,d.t),i==3?-.042:0,0,0,g);if(d.m)part(...gmMesh(i+'m',d.m,i==8?null:d.t),i==3?-.042:0,0,0,clip);
+  if(d.o)g.traverse(o=>{if(o.isMesh&&o.visible)o.geometry.scale(d.k,d.k,d.k).translate(...d.o)});
   tip=-d.e;h=d.h}
  else if(i==0){P([[-.17,0],[.09,0],[.1,.02],[.09,.052],[-.16,.052],[-.17,.042]],.054,st,bolt);P([[-.165,0],[.095,0],[.12,-.015],[.09,-.04],[-.05,-.04],[-.165,-.022]],.046,k);grip(k);for(let n=0;n<6;n++)B(.058,.04,.006,k,0,.027,.028+n*.011,bolt);B(.01,.016,.016,k,0,.062,-.15,bolt);B(.028,.016,.014,k,0,.062,.075,bolt);Y(.012,.02,st,.026,-.172);B(.038,.12,.044,st,0,-.115,.108,clip).rotation.x=.3;B(.052,.018,.068,k,0,-.18,.126,clip);tip=.18;h=[-.02,-.115,.09]}
  else if(i<3){const a=i==1,f=a?wd:k;P([[-.13,-.05],[-.13,.04],[-.09,.055],[.08,.055],[.14,.02],[.14,-.05]],.066,a?st:k);Y(.021,a?.64:.52,k,.026,a?-.45:-.39);Y(.018,a?.54:.36,st,-.022,a?-.4:-.31);Y(.024,.02,k,-.022,a?-.67:-.5);
@@ -150,7 +151,7 @@ function gunModel(i,g){
   B(.045,.06,.3,k,0,.035,-.08);const brl=part(cy(.014,.018,.66,8),i==10?k:st,0,.035,-.56,g);brl.rotation.x=Math.PI/2;B(.04,.04,.09,k,0,.035,-.92);
   const sc=part(cy(.032,.032,.26,10),k,0,.115,-.08,g);sc.rotation.x=Math.PI/2;for(const z of[-.23,.07]){const l=part(cy(.046,.038,.07,10),k,0,.115,z,g);l.rotation.x=Math.PI/2}B(.02,.05,.03,k,0,.075,-.14);B(.02,.05,.03,k,0,.075,0);
   B(.08,.018,.018,st,.055,.045,.04,bolt);B(.028,.028,.028,k,.1,.035,.04,bolt);B(.036,i==10?.06:.13,.075,k,0,i==10?-.075:-.11,-.14,clip);tip=.98;h=[0,-.055,-.36]}
- else if(i==9){const m=part(geo(MD.ray),lm(MD.ray),0,0,-.12,g);m.scale.setScalar(.55);tip=.42;h=[-.02,-.115,.09]}
+ else if(i==9){const m=part(geo(MD.ray),lm(MD.ray),0,-.065,-.07,g);m.scale.setScalar(.55);tip=.37;h=[-.02,-.115,.09]}
  else{const glow=new T.MeshBasicMaterial({color:0x5dff6a}),r=metal(0x9b2f24,.3);part(new T.SphereGeometry(.085,20,14),r,0,.01,0,g).scale.z=1.6;grip(r);Y(.035,.24,st,.01,-.24);for(let n=0;n<3;n++)part(new T.TorusGeometry(.065-n*.01,.01,10,24),glow,0,.01,-.19-n*.075,g);part(new T.SphereGeometry(.035,14,10),glow,0,.01,-.39,g);P([[-.02,.08],[.1,.16],[.12,.08]],.012,r);Y(.028,.11,glow,-.035,.01,clip,.078);tip=.42;h=[-.02,-.115,.09]}
  return{clip,pump,bolt,cover,tip,h}}
 // kalit kadrlar bo‘yicha harakat
@@ -542,7 +543,7 @@ function loop(t){requestAnimationFrame(loop);
  for(let i=tracers.length;i--;){const t=tracers[i];if((t[1]-=dt)<=0){S.remove(t[0]);t[0].geometry.dispose();tracers.splice(i,1)}}C.rotation.set(me.pit,me.yaw,C.rotation.z);
  gunM.position.z+=(-.6-gunM.position.z)*.2;
  {const a=ads&&on&&me.hp>0&&me.rl<=0;C.fov+=((a?(me.gun>=10?16:46):slide>0?82:72)-C.fov)*Math.min(1,dt*12);C.updateProjectionMatrix();$('cross').style.visibility=a?'hidden':'';{const v=a&&me.gun>=10&&C.fov<30;$('scope').style.display=v?'block':'none';gunM.visible=!v}me.ax=(me.ax||0)+((a?1:0)-(me.ax||0))*Math.min(1,dt*12);
-  gunM.position.x*=1-me.ax;gunM.position.y+=(-(GM[me.gun]?GM[me.gun].s:.13)-gunM.position.y)*me.ax;gunM.rotation.y*=1-me.ax}
+  gunM.position.x=gunM.position.x*(1-me.ax)-((GM[me.gun]||{}).x||0)*me.ax;gunM.position.y+=(-(GM[me.gun]?GM[me.gun].s:me.gun==9?.08:.13)-gunM.position.y)*me.ax;gunM.rotation.y*=1-me.ax}
  {const A=me.fx||(me.fx={x:me.x,z:me.z,cd:0,k:0,v:0,run:0,ph:0,air:0,land:0,cr:0}),L=(u,v,r)=>u+(v-u)*Math.min(1,dt*r);
   const sp=Math.min(8,Math.hypot(me.x-A.x,me.z-A.z)/(dt||.016));A.x=me.x;A.z=me.z;
   if(me.cd>A.cd+.02)A.v+=1;A.cd=me.cd;A.v+=(-A.k*260-A.v*22)*Math.min(dt,.03);A.k+=A.v*Math.min(dt,.03)*9;
