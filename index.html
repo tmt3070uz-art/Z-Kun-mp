@@ -89,7 +89,8 @@ html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overscroll-beha
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="map1.js"></script>
 <script src="map2.js"></script>
-<script src="data1.js?v=3"></script><script>
+<script src="fighters.js"></script>
+<script src="data1.js?v=4"></script><script>
 (()=>{
 const css=`#menu{display:flex;padding:0;overflow:hidden;background:linear-gradient(#8d6f9d,#e3b3bd 45%,#eee3ee 58%,#4a3d55);touch-action:manipulation}
 #lv{position:absolute;inset:0;width:100%;height:100%}
@@ -260,7 +261,7 @@ const low={};function lod(i){if(low[i])return low[i];const g=chGeo(i),P_=g.attri
  for(let j=0;j<ix.length;j+=3){const a=map[ix[j]],b=map[ix[j+1]],c=map[ix[j+2]];if(a!=b&&b!=c&&a!=c)out.push(a,b,c)}
  const n=g.clone();n.setIndex(out);return low[i]=n}
 const st=step;step=function(dt){st(dt);if(!on)return;for(const p of Object.values(P)){if(!p.sk||!CHD[p.ch])continue;
- const g=p.ch<NCH&&Math.hypot(p.g.position.x-me.x,p.g.position.z-me.z)>(aimed()?30:9)?lod(p.ch):chGeo(p.ch);if(p.sk.geometry!==g)p.sk.geometry=g}};
+ const g=chGeo(p.ch);if(p.sk.geometry!==g)p.sk.geometry=g}};
 const aimed=()=>C.fov<55;
 const tag=document.body.appendChild(document.createElement('div'));tag.style.cssText='position:fixed;left:50%;bottom:0;z-index:4;color:#fff;font:12px system-ui;pointer-events:none;text-shadow:0 0 3px #000';
 const base=R.getPixelRatio();let q=1,n=0,t0=performance.now();
@@ -269,23 +270,7 @@ const base=R.getPixelRatio();let q=1,n=0,t0=performance.now();
 })();
 </script>
 <script>
-(()=>{ // toza yuz (Izzy, Tracker)
-const orig=chGeo,done={},F={3:[.14,.212,.07],4:[.155,.215,.128]};
-chGeo=function(i){const g=orig(i);if(!F[i])return g;if(done[i])return done[i];
- const [eyeY,mouthY,hi]=F[i],A=g.attributes,P=Array.from(A.position.array),C=Array.from(A.color.array),SI=Array.from(A.skinIndex.array),SW=Array.from(A.skinWeight.array),I=Array.from(g.index.array),N=P.length/3;
- let top=0;for(let v=0;v<N;v++)top=Math.max(top,P[v*3+1]);
- const head=[];for(let v=0;v<N;v++){const y=P[v*3+1];if(y>top-.24&&y<top-.1&&C[v*3]>110&&C[v*3]>C[v*3+2]+25&&P[v*3+2]>0)head.push(v)}
- if(!head.length)return done[i]=g;
- const mid=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]},cx=mid(head.map(v=>P[v*3])),zs=head.map(v=>P[v*3+2]).sort((x,y)=>x-y),zf=zs[zs.length*.98|0];
- const skin=[0,1,2].map(k=>Math.min(255,mid(head.map(v=>C[v*3+k]))*1.15|0)),face=[];
- for(let v=0;v<N;v++){const y=P[v*3+1];if(y>top-.255&&y<top-hi&&Math.abs(P[v*3]-cx)<.072&&P[v*3+2]>zf-.075){face.push(v);C.splice(v*3,3,...skin)}}
- const disc=(x,y,rx,ry,col,lift)=>{let z=-9;for(const v of face)if(Math.abs(P[v*3]-x)<.025&&Math.abs(P[v*3+1]-y)<.025)z=Math.max(z,P[v*3+2]);z=(z>-9?z:zf)+lift;const n=P.length/3;
-  for(let k=0;k<=10;k++){const a=k*Math.PI/5,c=k<10;P.push(x+(k?rx*Math.cos(a):0),y+(k?ry*Math.sin(a):0),k?z-.002:z);C.push(...col);SI.push(5,5,0,0);SW.push(1,0,0,0)}
-  for(let k=0;k<10;k++)I.push(n,n+1+k,n+1+(k+1)%10)};
- for(const s of[-1,1]){const x=cx+s*.031,y=top-eyeY;disc(x,y,.015,.0075,[235,232,228],.003);disc(x,y,.0065,.0068,[55,38,30],.006);disc(x,y+.017,.019,.0028,[90,65,50],.004)}
- disc(cx,top-mouthY,.022,.006,[180,80,82],.004);disc(cx,top-(eyeY+mouthY)/2-.004,.006,.012,skin.map(v=>v*.9|0),.008);
- const n=new T.BufferGeometry();n.setAttribute('position',new T.Float32BufferAttribute(P,3));n.setAttribute('color',new T.BufferAttribute(new Uint8Array(C),3,true));
- n.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4));n.setAttribute('skinWeight',new T.Float32BufferAttribute(SW,4));n.setIndex(I);n.computeVertexNormals();return done[i]=n};
+(()=>{
 // lobbi: qurolni yonbosh ushlash
 const V=(x,y,z)=>new T.Vector3(x,y,z),q=(a,b)=>new T.Quaternion().setFromUnitVectors(a.normalize(),b.normalize());
 const GH={},IK=(B,i,S0,E,H,T_,pole)=>{const l1=E.distanceTo(S0),l2=H.distanceTo(E),u=T_.clone().sub(S0),d=Math.min(u.length(),l1+l2-.002);u.normalize();
@@ -293,7 +278,7 @@ const GH={},IK=(B,i,S0,E,H,T_,pole)=>{const l1=E.distanceTo(S0),l2=H.distanceTo(
  const a=q(E.clone().sub(S0),E2.clone().sub(S0));B[i].quaternion.copy(a);B[i+1].quaternion.copy(a).invert().multiply(q(H.clone().sub(E),W.sub(E2)))};
 // o'yinda: ikkala qo'l qurolni ushlab turadi (har bir persanaj uchun)
 window.armIK=p=>{const B=p.B,h=p.g.userData.hand,id=parseInt(p.g.userData.key);if(!B||!(id>=0))return;
- const sup=GH[id]||(GH[id]=gunModel(id,new T.Group()).h),par=B[6].parent,o=V(0,1.22,0);
+ const sup=GH[id]||(GH[id]=gunModel(id,new T.Group()).h),par=B[11],o=V(0,1.22,0);
  { // jonliroq harakat: yurishda qadam, gavda va qurol tebranadi; turganda nafas va atrofga qarash
   const t=performance.now()/1000,m=Math.min(1,(p.spd||0)/3),i=1-m,ph=p.ph||0,sn=Math.sin(ph),cs=Math.cos(ph),f=p.fz??(p.fz=Math.random()*6);
   B[1].rotation.x-=sn*.3*m;B[3].rotation.x+=sn*.3*m;B[2].rotation.x+=Math.max(0,cs)*.45*m;B[4].rotation.x+=Math.max(0,-cs)*.45*m;
@@ -304,8 +289,8 @@ window.armIK=p=>{const B=p.B,h=p.g.userData.hand,id=parseInt(p.g.userData.key);i
  p.g.updateMatrixWorld(true);const at=v=>par.worldToLocal(h.localToWorld(v)).add(o);
  const rl=p.rl>0?Math.sin(Math.min(1,p.rl/1.8)*3.14):0;
  const right=at(V(0,-.1,.1)),left=at(sup[2]>0?V(.035,-.12,.09):V(sup[0],sup[1]+.02-rl*.2,Math.max(sup[2],-.22)+rl*.12));
- IK(B,6,V(.29,1.46,0),V(.36,1.16,.06),V(.09,1.12,.28),left,V(.6,-1,-.1));
- IK(B,8,V(-.29,1.46,0),V(-.3,1.13,.26),V(0,1.12,.56),right,V(-1,-.7,-.4))};
+ IK(B,6,V(.19,1.45,0),V(.28,1.18,.06),V(.09,1.12,.28),left,V(.6,-1,-.1));
+ IK(B,8,V(-.19,1.45,0),V(-.24,1.17,.12),V(-.06,1.12,.36),right,V(-1,-.7,-.4))};
 window.lobbyPose=p=>{const B=p.B,h=p.g.userData.hand;if(!B)return;
  const id=parseInt(p.g.userData.key)||0,sup=GH[id]||(GH[id]=gunModel(id,new T.Group()).h),pistol=sup[2]>0;
  // o'ng qo'l tepkida, chap qo'l old qismda, stvol pastga-chapga
@@ -313,8 +298,8 @@ window.lobbyPose=p=>{const B=p.B,h=p.g.userData.hand;if(!B)return;
  h.rotation.order='YXZ';h.rotation.set(Math.asin(m.y),Math.atan2(-m.x,-m.z),0);
  const O=trig.clone().sub(V(0,-.1,.1).applyEuler(h.rotation));
  const left=(pistol?V(.035,-.12,.09):V(sup[0],sup[1]+.02,Math.max(sup[2],-.22))).applyEuler(h.rotation).add(O);
- IK(B,6,V(.29,1.46,0),V(.36,1.16,.06),V(.09,1.12,.28),left,V(.6,-1,-.1));
- IK(B,8,V(-.29,1.46,0),V(-.3,1.13,.26),V(0,1.12,.56),trig.clone(),V(-1,-.7,-.4));
+ IK(B,6,V(.19,1.45,0),V(.28,1.18,.06),V(.09,1.12,.28),left,V(.6,-1,-.1));
+ IK(B,8,V(-.19,1.45,0),V(-.24,1.17,.12),V(-.06,1.12,.36),trig.clone(),V(-1,-.7,-.4));
  h.position.copy(O).sub(V(0,1.02,0));
  // turish holati: oyoqlar biroz kerilgan, o'ng oyoq sal oldinda, nafas olish
  B[1].rotation.set(.02,0,.07);B[2].rotation.set(0,0,-.015);B[3].rotation.set(-.09,0,-.08);B[4].rotation.set(.09,0,.015);
@@ -504,56 +489,5 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000)
  for(const w of W)w.m.forEach((m,k)=>m.visible=k<w.n);
  if(isHost&&my()&&(sync+=dt)>.3){sync=0;send({t:'bq',n:W.map(w=>w.n)})}}
 requestAnimationFrame(tick)})();
-</script><script>// 10 ta o'ziga xos jangchi: 5 MIB, 5 Terror
-(()=>{const V=a=>new T.Vector3(...a),Y=new T.Vector3(0,1,0),base=CHD.length;
-function make(o){const P=[],C=[],SI=[],SW=[],I=[];let n=0;const col=new T.Color();
- const add=(g,bone,c,noise=.06)=>{const p=g.attributes.position;col.set(c);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+noise*Math.sin(x*97+y*61)*Math.sin(z*83+y*47)*2;P.push(x,y,z);C.push(col.r*k,col.g*k,col.b*k);SI.push(bone,0,0,0);SW.push(1,0,0,0)}const ix=g.index?g.index.array:[...Array(p.count).keys()];for(const q of ix)I.push(q+n);n+=p.count;g.dispose()};
- const limb=(a,b,r1,r2,bone,c)=>{const A=V(a),d=V(b).sub(A),g=new T.CylinderGeometry(r2,r1,d.length(),12,3,true);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(Y,d.clone().normalize()));g.translate(...A.addScaledVector(d,.5).toArray());add(g,bone,c,o.camo)};
- const ball=(p,r,bone,c,s=[1,1,1],n_=.03)=>{const g=new T.SphereGeometry(r,14,10);g.scale(...s);g.translate(...p);add(g,bone,c,n_)};
- const box=(p,w,h,d,bone,c)=>{const g=new T.BoxGeometry(w,h,d);g.translate(...p);add(g,bone,c)};
- // oyoqlar
- for(const[s,t,sh]of[[1,1,2],[-1,3,4]]){const x=.11*s;limb([x,.97,0],[x,.52,0],.108,.078,t,o.pants);ball([x,.52,0],.08,sh,o.pants);limb([x,.52,0],[x,.14,0],.078,.06,sh,o.pants);limb([x,.2,0],[x,.06,0],.07,.072,sh,o.boot);ball([x,.055,.055],.075,sh,o.boot,[1,.7,1.7]);
-  if(o.pads)ball([x,.52,.06],.07,sh,o.gear,[1,1.2,.6]);if(o.pocket)box([x+s*.09,.72,0],.05,.16,.11,t,o.pants)}
- // tana
- ball([0,.97,0],.16,0,o.pants,[1.05,.75,.75]);limb([0,.97,0],[0,1.22,0],.15,.165,5,o.shirt);limb([0,1.2,0],[0,1.48,0],.17,.2,11,o.shirt);ball([0,1.47,0],.2,11,o.shirt,[1.15,.5,.72]);
- box([0,1.01,0],.33,.06,.23,0,o.gear);box([0,1.01,.12],.07,.05,.02,0,'#8a8578');
- if(o.vest){box([0,1.31,.02],.34,.33,.3,11,o.vest);for(const x of[-.11,0,.11])box([x,1.19,.19],.09,.13,.06,11,o.gear);for(const x of[-.12,.12])box([x,1.5,0],.07,.04,.3,11,o.gear)}
- if(o.pack)box([0,1.3,-.21],.28,.34,.14,11,o.pack);
- // qo'llar
- for(const[sh,el,ha,u,f,h]of[[[.27,1.45,0],[.36,1.16,.06],[.09,1.12,.28],6,7,14],[[-.27,1.45,0],[-.3,1.13,.26],[0,1.12,.56],8,9,15]]){ball(sh,.085,u,o.shirt);limb(sh,el,.075,.058,u,o.shirt);ball(el,.058,f,o.shirt);limb(el,ha,.058,.038,f,o.bare?o.skin:o.shirt);ball(ha,.048,h,o.glove||o.skin,[1,.8,1.2]);if(o.band&&u==6)limb([.3,1.36,.02],[.33,1.28,.035],.082,.078,u,o.band)}
- // bosh va yuz
- limb([0,1.48,0],[0,1.58,0],.062,.055,10,o.mask||o.skin);ball([0,1.66,0],.115,10,o.mask||o.skin,[.92,1.12,1]);
- if(o.mask)box([0,1.685,.098],.14,.04,.03,10,o.skin);else{ball([0,1.66,.115],.022,10,o.skin,[1,1.5,1]);box([0,1.615,.105],.055,.012,.012,10,'#7a4038');for(const x of[-.108,.108])ball([x,1.665,0],.025,10,o.skin,[.5,1.2,1])}
- for(const x of[-.038,.038]){ball([x,1.686,.108],.012,10,'#e8e4dc');ball([x,1.686,.119],.006,10,'#1d140f');box([x,1.708,.112],.045,.01,.01,10,o.hair)}
- if(o.beard)ball([0,1.6,.055],.07,10,o.hair,[1.15,.75,.9],.3);
- const dome=(c,r,y)=>{const g=new T.SphereGeometry(r,16,8,0,6.283,0,1.5);g.scale(.98,1,1.08);g.translate(0,y,-.005);add(g,10,c)};
- if(o.hat=='helm'){dome(o.gear,.14,1.695);for(const x of[-.12,.12])box([x,1.66,0],.035,.08,.07,10,o.gear);box([0,1.8,.11],.05,.04,.05,10,'#111111')}
- else if(o.hat=='cap'){dome(o.gear,.122,1.705);box([0,1.722,.13],.13,.014,.09,10,o.gear)}
- else if(o.hat=='wrap'){dome(o.gear,.128,1.695);limb([0,1.705,0],[0,1.74,0],.128,.125,10,o.gear);limb([0,1.48,0],[0,1.57,0],.11,.08,10,o.gear)}
- else if(o.hat=='beanie')dome(o.gear,.123,1.71);else if(!o.mask)dome(o.hair,.12,1.695);
- if(o.glass){box([0,1.688,.125],.15,.035,.015,10,'#10151c')}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(SW,4));g.setIndex(I);g.computeVertexNormals();return g}
-const S1='#c89674',S2='#a87352',S3='#e0b496',S4='#6f4a34';
-const mib={boot:'#1c1b19',camo:.05,pads:1,hair:'#2a2019',band:'#2463d1',glove:'#22231f'},ter={boot:'#3a2c1e',camo:.14,hair:'#1c1410',band:'#cc3328',pocket:1};
-const L=[
- {...mib,n:'MIB Shturm',skin:S1,shirt:'#2c3444',pants:'#29303d',vest:'#1d222b',gear:'#14181f',hat:'helm',glass:1},
- {...mib,n:'MIB Niqobli',skin:S3,mask:'#15171a',shirt:'#23262b',pants:'#1f2226',vest:'#111316',gear:'#0e0f11',hat:'helm'},
- {...mib,n:'MIB O‘rmon',skin:S2,shirt:'#55613c',pants:'#4c5736',vest:'#6b6a46',gear:'#3f442c',hat:'helm',pack:'#4a5033',camo:.18},
- {...mib,n:'MIB Cho‘l',skin:S4,shirt:'#a28d66',pants:'#8f7c59',vest:'#76694a',gear:'#5d533b',hat:'cap',glass:1,beard:1,bare:1},
- {...mib,n:'MIB Razvedka',skin:S3,shirt:'#4d565e',pants:'#3d444a',vest:'#2f353a',gear:'#23282c',hat:'beanie',pack:'#33393e'},
- {...ter,n:'Terror Sahro',skin:S2,shirt:'#8c7a55',pants:'#5c5140',vest:'#4a3d29',gear:'#a8432f',hat:'wrap',beard:1},
- {...ter,n:'Terror Niqob',skin:S1,mask:'#1a1816',shirt:'#3b352c',pants:'#4b4a3a',gear:'#2a241c',bare:1},
- {...ter,n:'Terror Charm',skin:S3,shirt:'#4a2f22',pants:'#2f3440',gear:'#1f1b19',glass:1,beard:1},
- {...ter,n:'Terror Yashil',skin:S4,shirt:'#4f5a35',pants:'#3c3a2c',vest:'#2e2a1f',gear:'#6a5a36',hat:'cap',bare:1,camo:.2},
- {...ter,n:'Terror Qorqalpoq',skin:S1,shirt:'#5a5d60',pants:'#26282b',vest:'#37302a',gear:'#1a1a1c',hat:'beanie',beard:1,pack:'#3a3126'}];
-L.forEach(o=>{CHG[CHD.length]=make(o);CHD.push({n:o.n,p:[]})});
-const pick=t=>base+t*5+(Math.random()*5|0),ch=$('ch'),btns=[];
-const choose=t=>{myCh=pick(t);try{localStorage.setItem('tt_mt',t)}catch(e){}for(const b of ch.children)b.classList.toggle('sel',b===btns[t])};
-['MIB','Terror'].forEach((n,t)=>{const b=document.createElement('button');b.textContent=n;b.style.flex='1 0 30%';b.dataset.v=pick(t);b.onclick=()=>choose(t);ch.append(b);btns.push(b)});
-for(const b of ch.children)if(!btns.includes(b)){const f=b.onclick;b.onclick=e=>{try{localStorage.removeItem('tt_mt')}catch(x){}f&&f.call(b,e)}}
-try{const t=localStorage.getItem('tt_mt');if(t!==null)choose(+t)}catch(e){}
-// botlar faqat shu jangchilarda: Ko'k = MIB, Qizil = Terror
-const ab=addBot;addBot=function(team){ab(team);const p=P['bot'+bseq];if(p){p.cid=pick(MODE=='tdm'?team|0:0)}};
-})();
-</script><script src="guns4.js"></script><script src="muz3.js?v=3"></script><script src="chars.js"></script><script src="hands.js"></script><script src="skelet.js"></script><script src="lobby.js"></script>
+</script><script src="guns4.js"></script><script src="muz3.js?v=3"></script><script src="hands.js"></script><script src="skelet.js"></script><script src="lobby.js"></script>
 </body></html>

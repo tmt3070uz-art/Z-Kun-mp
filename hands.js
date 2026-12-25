@@ -6,7 +6,7 @@ function pick(i){if(C[i])return C[i];const g=chGeo(i),p=g.attributes.position,c=
  const med=pts=>{const R=[[],[],[]];for(const r of [.07,.12,.2]){for(let v=0;v<p.count;v++){const x=p.getX(v),y=p.getY(v),z=p.getZ(v);
    if(pts.some(q=>Math.hypot(x-q[0],y-q[1],z-q[2])<r))for(let j=0;j<3;j++)R[j].push(c.array[v*c.itemSize+j]*k)}if(R[0].length>5)break}
   if(!R[0].length)return null;return new T.Color(...R.map(a=>a.sort((m,n)=>m-n)[a.length>>1]))};
- const hand=med([[.09,1.12,.28],[0,1.12,.56]]),arm=med([[.22,1.14,.18],[-.15,1.12,.42]]);if(!hand||!arm)return null;
+ const hand=med([[.09,1.12,.28],[-.06,1.12,.36]]),arm=med([[.2,1.15,.12],[-.17,1.15,.22]]);if(!hand||!arm)return null;
  // yalang qo'l bo'lsa manjet ham teri rangida qoladi
  const bare=Math.hypot(hand.r-arm.r,hand.g-arm.g,hand.b-arm.b)<.12;
  return C[i]={hand,arm,cuff:bare?arm:arm.clone().multiplyScalar(.7)}}

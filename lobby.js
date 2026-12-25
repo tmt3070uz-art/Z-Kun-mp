@@ -4,7 +4,7 @@ V=a=>new T.Vector3(...a),dir=(a,c)=>V(c).sub(V(a)).normalize(),
 basis=(x,y)=>{const z=new T.Vector3().crossVectors(x,y).normalize(),xx=new T.Vector3().crossVectors(y,z).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(xx,y,z))},
 // o'yin skeletining boshlang'ich yo'nalishlari
 L=(a,c)=>dir(a,c),R={1:L([.11,.95,0],[.11,.52,0]),2:L([.11,.52,0],[.11,.1,0]),3:L([-.11,.95,0],[-.11,.52,0]),4:L([-.11,.52,0],[-.11,.1,0]),
- 6:L([.29,1.46,0],[.36,1.16,.06]),7:L([.36,1.16,.06],[.144,1.124,.22]),8:L([-.29,1.46,0],[-.3,1.13,.26]),9:L([-.3,1.13,.26],[-.06,1.12,.5])};
+ 6:L([.19,1.45,0],[.28,1.18,.06]),7:L([.28,1.18,.06],[.13,1.133,.235]),8:L([-.19,1.45,0],[-.24,1.17,.12]),9:L([-.24,1.17,.12],[-.098,1.13,.31])};
 const prev=window.lobbyPose;
 window.lobbyPose=p=>{prev&&prev(p);const B=p.B;if(!B||B.length<20)return;
  const u=(performance.now()/10000+(p.g.id%5)*.13)%1*F.length,i=u|0,a=F[i],c=F[(i+1)%F.length],t=u-i,
