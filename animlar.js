@@ -3,11 +3,18 @@ window.ANIM={"Crouch_Walking":{"f":[[0,72,0,-10,99,18,-16,107,31,-32,122,54,2,10
 (()=>{
 const D=window.ANIM,V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),UPv=new T.Vector3(0,1,0),IQ=Q();
 const usable=c=>{let n=0;while(n<c.f.length&&c.f[n][1]>70)n++;return n};
-const RUN=D.Run_Backwards;{const max=Math.max(10,usable(RUN)),f0=RUN.f[0];let best=max,bd=1e9;for(let n=8;n<=max&&n<RUN.f.length;n++){let e=0;for(let j=30;j<48;j++)e+=(RUN.f[n][j]-f0[j])**2;if(e<bd){bd=e;best=n+1}}RUN.f=RUN.f.slice(0,best)}
-{const F=RUN.f,L=F.length-1;RUN.f=F.map((f,i)=>{const o=f.slice(),h=F[(i+(L>>1))%L];for(let j=0;j<3;j++)for(let c=0;c<3;c++)o[(13+j)*3+c]=c==0?-h[(10+j)*3]:h[(10+j)*3+c];return o})}
 const STAND=D.Rifle_Kneel_To_Stand.f[D.Rifle_Kneel_To_Stand.f.length-1];
-// oyoqlar yugurishdan, gavda tik turishdan
-const upright=s=>s.map((v,j)=>j>=30?v:STAND[j]+(j%3==1?s[1]-STAND[1]:0));
+// oldinga/orqaga yurish va yugurish: qadam fazasi bosib o'tilgan masofaga bog'langan
+const len=(i,j)=>Math.hypot(STAND[j*3+1]-STAND[i*3+1],STAND[j*3+2]-STAND[i*3+2]),T1=len(10,11),T2=len(11,12),FY=(STAND[37]+STAND[46])/2;
+function gait(u,run){const o=STAND.slice(),A=run?42:30,duty=run?.4:.6,H=run?26:13;
+ const hy=STAND[1]-(run?7:4)+Math.cos(u*Math.PI*4)*(run?3:1.5),lean=run?.16:.05,c=Math.cos(lean),sn=Math.sin(lean);
+ for(let j=0;j<10;j++){const y=STAND[j*3+1]-STAND[1],z=STAND[j*3+2]-STAND[2];o[j*3+1]=hy+y*c-z*sn;o[j*3+2]=STAND[2]+y*sn+z*c}
+ [[10,0],[13,.5]].forEach(([h,off])=>{const p=(u+off)%1,st=p<duty,q=st?p/duty:(p-duty)/(1-duty),
+  fz=STAND[2]+(st?A*(1-2*q):-A*Math.cos(q*Math.PI)),fy=FY+(st?0:H*Math.sin(q*Math.PI)),
+  y0=STAND[h*3+1]-STAND[1]+hy,z0=STAND[h*3+2],dy=fy-y0,dz=fz-z0,d=Math.min(Math.hypot(dy,dz),T1+T2-.5),r=Math.atan2(dz,-dy),
+  k=Math.acos(Math.max(-1,Math.min(1,(T1*T1+d*d-T2*T2)/(2*T1*d)))),x=STAND[h*3];
+  o.splice(h*3,9,x,y0,z0,x,y0-Math.cos(r+k)*T1,z0+Math.sin(r+k)*T1,x,y0-Math.cos(r)*d,z0+Math.sin(r)*d)});
+ return o}
 const frame=(n,t,loop)=>{const f=D[n].f,L=f.length;let x=t*20;x=loop?((x%(L-1))+(L-1))%(L-1):Math.max(0,Math.min(L-1.001,x));const i=x|0,k=x-i;return f[i].map((v,j)=>v+(f[i+1][j]-v)*k)};
 const P3=(a,i,o)=>o.set(a[i*3],a[i*3+1],a[i*3+2]);
 const a1=V(),a2=V(),x=V(),y=V(),z=V(),M=new T.Matrix4(),q=Q();
@@ -40,16 +47,19 @@ anim=function(p,dt){const B=p.B;if(!B||!dt)return;if(!CL)charSpec(B);
  else if(p.jt>0){n='Jump_Down';loop=false;rate=1}
  else if(crouch){if(mv){if(side){n='Walk_Crouching_Right';dir=rt>0?1:-1}else{n='Crouch_Walking';dir=fw<0?-1:1}}else{n='Rifle_Crouch_Walk_To_Kneel';loop=false;rate=0}}
  else if(mv){if(side){n='Strafing';dir=rt>0?1:-1;rate=Math.max(.7,Math.min(1.4,p.spd/3.5))}
-  else if(p.hp<20&&fw>0&&p.spd<2.5){n='Injured_Walk';rate=p.spd/1}else{n='Run_Backwards';dir=fw<0?1:-1;rate=Math.max(.6,Math.min(1.5,p.spd/3.5))}}
+  else if(p.hp<20&&fw>0&&p.spd<2.5){n='Injured_Walk';rate=p.spd/1}else{n='Gait';dir=fw<0?-1:1}}
  else if(Math.abs(turn)>.8){n='Turn_Left_45_Degrees';dir=turn>0?1:-1;rate=1}
  else{n='Rifle_Kneel_To_Stand';loop=false;rate=1}
+ const revive=p.wasDead&&p.hp>0;p.wasDead=p.hp<=0;if(revive){p.up=p.jt=0;p.clip=null}
  if(p.clip!==n){p.clip=n;p.at=!loop&&p.hp<=0?1.15:n=='Rifle_Kneel_To_Stand'&&!(p.up>0)?9:n=='Rifle_Crouch_Walk_To_Kneel'?9:0}
  p.at+=dt*rate*dir;
- let s=frame(n,p.at,loop);if(n=='Run_Backwards')s=upright(s);const W=pose(B,CP,CL,s,Math.min(1,dt*12));
- const ty=s[1]*.95/95;B[0].position.y+=(Math.max(.14,ty)-B[0].position.y)*Math.min(1,dt*12);b.rotation.x=0;b.position.y=0;
+ let s;if(n=='Gait'){const run=p.spd>2.6;if(d<1)p.gp=(((p.gp||0)+d/(run?2.1:1)*dir)%1+1)%1;s=gait(p.gp||0,run)}else s=frame(n,p.at,loop);
+ const bl=revive?1:Math.min(1,dt*12);pose(B,CP,CL,s,bl);
+ const ty=s[1]*.95/95;B[0].position.y+=(Math.max(.14,ty)-B[0].position.y)*bl;b.rotation.x=b.rotation.z=0;b.position.y=0;
  const hand=p.g.userData.hand;if(hand){b.updateMatrixWorld(true);const inv=B[11].getWorldQuaternion(Q()).invert().multiply(b.getWorldQuaternion(Q()));
-  hand.quaternion.copy(inv);hand.position.set(.08,prone?.06:.1,(prone?.45:.38)-(shooting?.06:0)).applyQuaternion(inv);
-  hand.visible=!(p.hp<=0&&p.at>1.7)}
+  hand.quaternion.copy(inv).multiply(Q().setFromAxisAngle(UPv,Math.PI));
+  hand.position.set(-.08,prone?.06:.1,(prone?.4:.34)-(shooting?.06:0)).applyQuaternion(inv);
+  hand.visible=!(p.hp<=0&&p.at>1.6)}
  if(p.hb){const[bd,hd]=p.hb;bd.rotation.x=prone?Math.PI/2:0;bd.position.set(0,prone?.25:crouch?.55:.78,0);hd.position.set(0,prone?.35:crouch?1.25:1.74,prone?-.85:0)}
  if(p.hp>0&&!prone&&window.armIK)armIK(p)};
 // ---- zombilar ----
