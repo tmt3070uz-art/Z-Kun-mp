@@ -38,7 +38,7 @@ window.lobbyPose=p=>{prev&&prev(p);const B=p.B;if(!B||B.length<20)return;
   grip=at(15).add(at(15).sub(at(9)).setLength(.06)),C=S.clone().add(new T.Vector3(-.005,.085,-.01)),
   m=C.clone().sub(grip).normalize(),q=new T.Quaternion(),o=new T.Vector3();
  // stvol chizig'i aniq yelka ustidan o'tsin
- for(let i=0;i<4;i++){q.setFromEuler(new T.Euler(Math.asin(m.y),Math.atan2(-m.x,-m.z),0,'YXZ'));
+ for(let i=0;i<4;i++){q.setFromEuler(new T.Euler(Math.asin(m.y),Math.atan2(-m.x,-m.z),Math.PI,'YXZ')); // qurol o'z o'qi atrofida 180°
   o.copy(grip).sub(new T.Vector3(0,-.1,.1).applyQuaternion(q));
   m.copy(C).sub(new T.Vector3(0,.02,0).applyQuaternion(q).add(o)).normalize()}
  const pq=h.parent.getWorldQuaternion(new T.Quaternion()).invert();
