@@ -107,6 +107,9 @@ const st=step;step=function(dt){const mx=me.x,mz=me.z;if(prone&&(duck||jy0>0||me
 })();
 
 // versiya: faqat lobbida, o'ng tepa burchakda
-document.getElementById('menu').insertAdjacentHTML('beforeend','<div style="position:fixed;z-index:99;right:8px;top:6px;color:#fff;font:600 11px system-ui;text-shadow:0 0 3px #000;pointer-events:none">v8</div>');
+document.getElementById('menu').insertAdjacentHTML('beforeend','<div style="position:fixed;z-index:99;right:8px;top:6px;color:#fff;font:600 11px system-ui;text-shadow:0 0 3px #000;pointer-events:none">v9</div>');
 
 {const kl=kill;kill=function(id){const g=Z[id]&&Z[id].g;kl(id);if(g&&g.userData.bones){const i=dying.findIndex(d=>d.g===g);if(i>=0){dying.splice(i,1);S.remove(g)}}}}
+
+// botlarni kuchsizlantirish: tekkan o'qlarining bir qismi bekor bo'ladi. Katta son = kuchliroq bot (0..1)
+{const BOT_KUCHI=.55,h0=hurt;hurt=function(id,d,from){if(P[from]&&P[from].bot&&Math.random()>BOT_KUCHI)return;return h0.apply(this,arguments)}}
