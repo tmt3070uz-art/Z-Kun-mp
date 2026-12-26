@@ -34,7 +34,9 @@ function charSpec(B){CP=B.map(b=>B.indexOf(b.parent));const d=c=>B[c].position.c
  for(const[sh,el,wr,A,El,H]of[[6,7,14,4,5,6],[8,9,15,7,8,9]])CL.push([sh,'dir',A,El,d(el)],[el,'dir',El,H,d(wr)],[wr,'same']);
  for(const[h,kn,an,Hp,K,F]of[[1,2,12,10,11,12],[3,4,13,13,14,15]])CL.push([h,'dir',Hp,K,d(kn)],[kn,'dir',K,F,d(an)],[an,'same'])}
 anim=function(p,dt){const B=p.B;if(!B||!dt)return;if(!CL)charSpec(B);
- const g=p.g.position,b=p.g.children[0],dx=g.x-(p.ox??g.x),dz=g.z-(p.oz??g.z),dy=g.y-(p.oy??g.y);p.ox=g.x;p.oz=g.z;p.oy=g.y;
+ const g=p.g.position,b=p.g.children[0],dx=g.x-(p.ox??g.x),dz=g.z-(p.oz??g.z),dy=g.y-(p.oy??g.y);
+ // data1.js o'lganlarni yana -90° ga buradi; yiqilishni klipning o'zi bajaradi, shuning uchun bu burishni to'samiz
+ if(!b.userData.locked){b.userData.locked=1;b.rotation.x=0;b.position.y=0;for(const[o,k]of[[b.rotation,'x'],[b.position,'y']])Object.defineProperty(o,k,{get:()=>0,set(){},configurable:true})}p.ox=g.x;p.oz=g.z;p.oy=g.y;
  const d=Math.hypot(dx,dz),yaw=p.yaw||0;p.spd=(p.spd||0)+((d<1?d/dt:0)-(p.spd||0))*Math.min(1,dt*10);
  const fw=-dx*Math.sin(yaw)-dz*Math.cos(yaw),rt=dx*Math.cos(yaw)-dz*Math.sin(yaw),mv=p.spd>.4,side=Math.abs(rt)>Math.abs(fw)*1.2;
  let turn=yaw-(p.py??yaw);turn=Math.atan2(Math.sin(turn),Math.cos(turn))/dt;p.py=yaw;
@@ -97,4 +99,4 @@ const st=step;step=function(dt){const mx=me.x,mz=me.z;if(prone&&(duck||jy0>0||me
 })();
 
 // vaqtinchalik tekshiruv yozuvi: yangi fayl yuklanganini bildiradi
-document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;z-index:99;left:50%;top:4px;transform:translateX(-50%);color:#ff0;font:700 14px system-ui;pointer-events:none">ANIM v5</div>');
+document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;z-index:99;left:50%;top:4px;transform:translateX(-50%);color:#ff0;font:700 14px system-ui;pointer-events:none">ANIM v6</div>');
