@@ -489,5 +489,5 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000)
  for(const w of W)w.m.forEach((m,k)=>m.visible=k<w.n);
  if(isHost&&my()&&(sync+=dt)>.3){sync=0;send({t:'bq',n:W.map(w=>w.n)})}}
 requestAnimationFrame(tick)})();
-</script><script src="guns4.js?v=5"></script><script src="muz3.js?v=3"></script><script src="hands.js"></script><script src="skelet.js"></script><script src="lobby.js?v=6"></script><script src="online.js?v=1"></script>
+</script><script src="guns4.js?v=5"></script><script src="muz3.js?v=3"></script><script src="hands.js"></script><script src="skelet.js"></script><script src="lobby.js?v=6"></script><script src="online.js?v=1"></script><script src="fly.js?v=1"></script>
 </body></html>
