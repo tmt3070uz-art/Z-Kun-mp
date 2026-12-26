@@ -64,9 +64,10 @@ html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overscroll-beha
 #set .cols{flex:none;overflow:visible;min-height:auto}
 #set .bar{position:static;gap:5px;max-width:none}
 #set .bar button{flex:1;width:auto;min-width:0;padding:11px 4px}
-</style><script>
+</style><script src="rasmlar.js?v=1"></script>
+<script>
 // yuklash rasmi: zombi rejimiga alohida, boshqa rejimlarga tasodifiy
-window.ldPick=zm=>{const n=zm?'zm':'tdm'+(1+Math.random()*3|0);return['url(load/'+n+'.jpg)',n=='tdm1'?'center top':'center bottom']};
+window.ldPick=zm=>{const n=zm?'zm':'tdm'+(1+Math.random()*3|0);return['url('+IMG['load/'+n]+')',n=='tdm1'?'center top':'center bottom']};
 {let zm=true;try{const v=JSON.parse(localStorage.getItem('tt_mode'));if(v)zm=!v[0]}catch(e){}const[u,p]=ldPick(zm),r=document.documentElement.style;r.setProperty('--ld',u);r.setProperty('--lp',p)}
 </script><style>#menu:not(.rd)>*{visibility:hidden}#menu:not(.rd){background:#000 var(--ld) no-repeat!important;background-size:cover!important;background-position:var(--lp)!important}#menu:not(.rd)::after{content:"Yuklanmoqda…";position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:8px;color:#fff;font:600 12px system-ui;text-shadow:0 1px 3px #000,0 0 6px #000}
 #ldg{position:fixed;inset:0;z-index:25;display:none;background:#000 no-repeat;background-size:cover}#ldg span{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:8px;color:#fff;font:600 12px system-ui;text-shadow:0 1px 3px #000,0 0 6px #000}</style></head><body>
@@ -164,8 +165,8 @@ function modes(){const s=at('','full');let tab=1,online=window.netOn!==false;
  function paint(){tabs.forEach((b,i)=>b.classList.toggle('on',(i==0)==!!tab));who.forEach((b,i)=>b.classList.toggle('on',(i==0)==online));body.textContent='';
   (tab?[...$('mp').children]:[null,'z']).forEach((m,k)=>{const z=m=='z';if(z)m=null;const n=m?m.textContent:z?'Oxirgi bekat':'Tungi shahar';const c=el('button','',n,body,()=>{
    $('gm').children[tab].click();if(m)m.click();else window.useZ=z;modeName=n;try{localStorage.setItem('tt_mode',JSON.stringify([tab,n]))}catch(e){}window.netOn=online;store('tt_net',online?'1':'0');if(!online&&peer){$('lbx').click();party=[];hosting=true}else if(peer)lbSend();s.remove();draw()});
-   const img={BuShaxar:'bushaxar',Kanteynr:'kanteynr',Kema:'kema',Ombor:'ombor','Katta ombor':'katta','Muz mahalla':'muz','Tungi shahar':'tungi','Oxirgi bekat':'bekat'}[n];
-    c.style.background=`linear-gradient(#0000 45%,#000b),`+(img?`url(maps/${img}.jpg) center/cover`:`linear-gradient(hsl(${k*67+200} 40% 65%),hsl(${k*67+200} 30% 25%))`);c.style.color='#fff';c.style.textShadow='0 1px 4px #000'})}
+   const img={BuShaxar:'bushaxar',Kanteynr:'kanteynr',Kema:'kema',Ombor:'ombor','Katta ombor':'katta','Muz mahalla':'muz','Tungi shahar':'tungi','Oxirgi bekat':'bekat','Eski zavod':'zavod'}[n];
+    c.style.background=`linear-gradient(#0000 45%,#000b),`+(img?`url(${IMG['maps/'+img]}) center/cover`:`linear-gradient(hsl(${k*67+200} 40% 65%),hsl(${k*67+200} 30% 25%))`);c.style.color='#fff';c.style.textShadow='0 1px 4px #000'})}
  paint()}
 addEventListener('load',()=>setTimeout(()=>{try{const v=JSON.parse(localStorage.getItem('tt_mode'));if(!v)return;let[t,n]=v;n={Nuketown:'BuShaxar',Shipment:'Kanteynr',Hijacked:'Kema'}[n]||n;$('gm').children[t].click();
  const m=t&&[...$('mp').children].find(b=>b.textContent===n);if(m)m.click();else if(!t)window.useZ=n==='Oxirgi bekat';modeName=n;draw()}catch(e){}},0));
@@ -499,7 +500,7 @@ requestAnimationFrame(tick)})();
 </script><script src="guns4.js?v=5"></script><script src="muz3.js?v=4"></script><script src="hands.js"></script><script src="skelet.js"></script><script src="lobby.js?v=6"></script><script src="online.js?v=1"></script>
 <script>
 // o'yinga kirishda yuklash ekrani
-(()=>{for(const n of['zm','tdm1','tdm2','tdm3'])new Image().src='load/'+n+'.jpg';
+(()=>{
 const d=document.body.appendChild(document.createElement('div'));d.id='ldg';d.innerHTML='<span>Yuklanmoqda…</span>';let t;
 const hide=()=>{clearTimeout(t);d.style.display='none'};
 const show=()=>{clearTimeout(t);if(d.style.display!='block'){const[u,p]=ldPick(pick_=='zm');d.style.backgroundImage=u;d.style.backgroundPosition=p;d.style.display='block'}};
