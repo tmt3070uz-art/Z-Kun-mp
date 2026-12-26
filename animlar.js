@@ -95,3 +95,6 @@ const st=step;step=function(dt){const mx=me.x,mz=me.z;if(prone&&(duck||jy0>0||me
  const dk=document.getElementById('duck'),r=dk&&dk.getBoundingClientRect();
  if(on&&r&&r.width){btn.style.display='flex';btn.style.left=Math.max(0,r.left-70)+'px';btn.style.top=r.top+'px';btn.style.background=prone?'#c9a45c':'#0008'}else btn.style.display='none'};
 })();
+
+// vaqtinchalik tekshiruv yozuvi: yangi fayl yuklanganini bildiradi
+document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;z-index:99;left:50%;top:4px;transform:translateX(-50%);color:#ff0;font:700 14px system-ui;pointer-events:none">ANIM v5</div>');
