@@ -157,7 +157,7 @@ const show0=lbShow;lbShow=function(code,l,host){show0(code,l,host);party=l.map(x
 const bl=at('left:8px;bottom:8px','box');
 const mb=el('button','',0,bl,()=>{if(hosting)modes()});mb.style.width='100%';
 const goB=el('button','go','BOSHLASH',bl,()=>{if(!hosting)return;const run=()=>{if(peer&&conns.length)$('lbgo').click();else{if(peer)$('lbx').click();$('solo').click()}};pick_=='tdm'?team(run):run()});
-function modes(){const s=at('','full');let tab=1,online=window.netOn!==false;
+function modes(){const s=at('','full rj');let tab=1,online=window.netOn!==false;
  const head=el('div','fr',0,s),body=el('div','grid');
  const tabs=['O‘lim jangi','Zombi'].map((n,i)=>el('button','',n,head,()=>{tab=i?0:1;paint()}));
  const who=['Online','Yakka'].map((n,i)=>el('button','',n,head,()=>{online=!i;paint()}));
@@ -508,4 +508,11 @@ const st=start;start=function(){show();st();t=setTimeout(hide,1800)};
 addEventListener('load',()=>setTimeout(()=>{for(const id of['solo','lbgo']){const b=document.getElementById(id),f=b.onclick;if(!f)continue;
  b.onclick=e=>{show();requestAnimationFrame(()=>setTimeout(()=>{try{f.call(b,e)}finally{if(!on)hide()}},30))}}},0))})();
 </script>
+<style>/* rejim tanlash: to'liq ekran */
+#menu .L.full.rj{position:fixed;inset:0;z-index:50;background:#000e;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
+#menu:has(.rj)>:not(.rj){visibility:hidden!important}
+#menu .L.rj .grid{min-height:0;grid-auto-columns:calc((100% - 20px)/3);gap:10px}
+#menu .L.rj .grid:has(>:nth-child(2):last-child){grid-template-rows:1fr;grid-auto-columns:calc(50% - 5px)}
+#menu .L.rj .grid button{border:2px solid transparent!important;border-radius:10px;min-height:0;margin:0;font-size:18px;padding-bottom:10px;background-origin:border-box!important;background-size:cover!important}
+</style>
 </body></html>
