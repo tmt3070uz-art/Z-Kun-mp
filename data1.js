@@ -657,7 +657,8 @@ function pvpHit(id,d){$('cross').style.color='#f44';setTimeout(()=>$('cross').st
 function spawnAt(team){const M=PM(),a=team?M.b:M.a;for(let i=0;i<40;i++){const x=a[0]+(Math.random()-.5)*7,z=a[1]+(Math.random()-.5)*7;if(!grid[cz_(z)*W+cx_(x)])return{x,z}}return{x:a[0],z:a[1]}}
 function loadout(){$('wp').style.display='';inv=[{id:myGun,mag:G[myGun][3],res:G[myGun][4]},{id:0,mag:12,res:96}];equip(0);me.hp=me.max=100;Object.assign(me,spawnAt(myTeam));const o=myTeam?PM().a:PM().b;me.yaw=Math.atan2(me.x-o[0],me.z-o[1]);me.pit=0}
 // --- botlar ---
-function addBot(team){const id='bot'+(++bseq),s=MODE=='tdm'?spawnAt(team):{x:me.x+2+bseq,z:me.z+2},p=P[id]={g:mate(),bot:true,team,name:BOTN[(bseq-1)%10],hp:100,yaw:0,k:0,dn:0,cd:1,seen:0,path:[],pt:0,hurtT:9,...s};const bg=[3,4,5,6][bseq%4];setGuns(p.g,bg,-1);if(!addBot.bag||!addBot.bag.length)addBot.bag=CHD.map((_,i)=>i).sort(()=>Math.random()-.5);p.cid=addBot.bag.pop()}
+function addBot(team){const id='bot'+(++bseq),s=MODE=='tdm'?spawnAt(team):{x:me.x+2+bseq,z:me.z+2},p=P[id]={g:mate(),bot:true,team,name:BOTN[(bseq-1)%10],hp:100,yaw:0,k:0,dn:0,cd:1,seen:0,path:[],pt:0,hurtT:9,...s};p.sn=MODE=='tdm'&&!Object.values(P).some(o=>o!==p&&o.bot&&o.sn&&o.team===team);
+ const bg=p.sn?10+(Math.random()*2|0):[1,2,3,4,5,6,7,8][(bseq+Math.random()*3|0)%8];p.gun=bg;p.mag=G[bg][3];setGuns(p.g,bg,-1);if(!addBot.bag||!addBot.bag.length)addBot.bag=CHD.map((_,i)=>i).sort(()=>Math.random()-.5);p.cid=addBot.bag.pop()}
 const free_=(x,z)=>!grid[cz_(z)*W+cx_(x)];
 function los(a,b){const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(d/.5);for(let i=1;i<n;i++)if(!free_(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true}
 const prev=new Int32Array(W*D);
@@ -713,9 +714,9 @@ function botStep(dt){const all=Object.entries(P);for(const[id,p]of all){if(!p.bo
   const low=p.hp<40,hide=low||p.rl>0;
   if(tgt){const q=tgt[1];p.last={x:q.x,z:q.z,y:q.y||0};p.lt=5;const df=turn(q.x,q.z,9);p.seen+=dt;
    if(hide&&!p.cover){for(let i=0;i<30;i++){const c={x:p.x+(Math.random()-.5)*14,z:p.z+(Math.random()-.5)*14};if(MODE=='tdm'){if(!NAV)navBuild();const n=nearNode({x:c.x,z:c.z,y:p.y});if(!n)continue;c.x=n.x;c.z=n.z;c.y=n.y}if(free_(c.x,c.z)&&!los(c,q)){p.cover=c;p.pt=0;break}}}
-   if(p.seen>.3&&df<.25&&p.cd<=0&&!(p.rl>0)){p.mag--;p.burst=(p.burst||0)+1;p.cd=p.burst%5?.12:.3+Math.random()*.35;p.shot=.08;if(p.mag<=0)p.rl=1.8;
-    const hit=Math.random()<Math.max(.14,.52-dist_*.008+(p.cr?.08:0)),a=new T.Vector3(p.x,(p.y||0)+1.3,p.z),b=new T.Vector3(q.x+(hit?0:(Math.random()-.5)*2),(q.y||0)+1.2,q.z+(hit?0:(Math.random()-.5)*2));
-    tracer(a,b);const bw=hit?null:botWall(a,b);if(bw)wallSnd(bw);sendShot({t:'sh',k:'g4',x:p.x,z:p.z,w:bw});const dm=Math.hypot(p.x-me.x,p.z-me.z);play('g4',Math.min(.5,3/(dm+3)));if(hit){if(MODE=='tdm')hurt(tgt[0],13,id);else damage(tgt[0],30,{send(){}})}}
+   if(p.seen>.3&&df<.25&&p.cd<=0&&!(p.rl>0)){p.mag--;p.burst=(p.burst||0)+1;p.cd=p.sn?2.2:p.gun==1||p.gun==2?1:p.burst%5?.12:.3+Math.random()*.35;p.shot=.08;if(p.mag<=0)p.rl=1.8;
+    const hit=Math.random()<(p.sn?.55:Math.max(.14,.52-dist_*.008+(p.cr?.08:0))),a=new T.Vector3(p.x,(p.y||0)+1.3,p.z),b=new T.Vector3(q.x+(hit?0:(Math.random()-.5)*2),(q.y||0)+1.2,q.z+(hit?0:(Math.random()-.5)*2));
+    tracer(a,b);const bw=hit?null:botWall(a,b);if(bw)wallSnd(bw);const bk='g'+GS[p.gun??4];sendShot({t:'sh',k:bk,x:p.x,z:p.z,w:bw});const dm=Math.hypot(p.x-me.x,p.z-me.z);play(bk,Math.min(.5,3/(dm+3)));if(hit){if(MODE=='tdm')hurt(tgt[0],p.sn?60:p.gun==1||p.gun==2?(dist_<12?40:8):13,id);else damage(tgt[0],30,{send(){}})}}
    if(!p.cover){p.st=(p.st||0)-dt;if(p.st<=0){p.st=.5+Math.random();p.sd=[-1,0,1][Math.random()*3|0]}
     if(dist_>18&&!p.sd)p.cr=true;
     const v=2.4*dt,sx=Math.cos(p.yaw)*p.sd,sz=-Math.sin(p.yaw)*p.sd;if(MODE=='tdm'?walk(p.x,p.z,p.y||0,p.x+sx,p.z+sz)!=null:free_(p.x+sx,p.z+sz))move(p,sx*v,sz*v);else p.sd=-p.sd;
@@ -728,6 +729,8 @@ function botStep(dt){const all=Object.entries(P);for(const[id,p]of all){if(!p.bo
    else if(MODE=='tdm'){if(!NAV)navBuild();p.wt=(p.wt||0)-dt;if(!p.wp||p.wt<=0||Math.hypot(p.wp.x-p.x,p.wp.z-p.z)<1.5){const f=foes.length&&Math.random()<.2?foes[Math.random()*foes.length|0][1]:null;p.wp=f?{x:f.x,z:f.z,y:f.y||0}:farNode(p,id);p.wt=20;p.pt=0}goal=p.wp}
    else{p.wt=(p.wt||0)-dt;if(foes.length&&(!p.wp||p.wt<=0||Math.hypot(p.wp.x-p.x,p.wp.z-p.z)<2)){const q=foes[Math.random()*foes.length|0][1];p.wp={x:q.x+(Math.random()-.5)*24,z:q.z+(Math.random()-.5)*24};p.wt=6+Math.random()*4;p.pt=0}goal=p.wp}}
   if(p.cover){if(!hide||Math.hypot(p.cover.x-p.x,p.cover.z-p.z)<.7){if(!hide)p.cover=null;else{goal=null;p.cr=true}}else goal=p.cover}
+  if(p.sn&&MODE=='tdm'){const M=PM(),b=p.team?M.b:M.a,R=Math.min(14,Math.hypot(M.a[0]-M.b[0],M.a[1]-M.b[1])*.3),far=o=>Math.hypot(o.x-b[0],o.z-b[1])>R;
+   if(far(p)||(goal&&far(goal)))goal={x:b[0],z:b[1],y:p.y||0};if(goal&&Math.hypot(goal.x-p.x,goal.z-p.z)<3)goal=null}
   if(goal){p.pt-=dt;if(p.pt<=0){p.pt=1.3+Math.random()*.9;if(p.seed==null)p.seed=Math.random()*99|0;p.path=MODE=='tdm'?navPath(p,goal,p.seed):path(p,goal)}
    const tdm=MODE=='tdm';
    while(p.path.length&&Math.hypot(p.path[0][0]-p.x,p.path[0][1]-p.z)<(tdm?.25:.45))p.path.shift();

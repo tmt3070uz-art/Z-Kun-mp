@@ -96,7 +96,7 @@ window.ldPick=zm=>{const n=zm?'zm':'tdm'+(1+Math.random()*3|0);return['url('+IMG
 <script src="map1.js"></script>
 <script src="map2.js"></script>
 <script src="fighters.js"></script>
-<script src="data1.js?v=90"></script><script>
+<script src="data1.js?v=91"></script><script>
 (()=>{
 const css=`#menu{display:flex;padding:0;overflow:hidden;background:linear-gradient(#8d6f9d,#e3b3bd 45%,#eee3ee 58%,#4a3d55);touch-action:manipulation}
 #lv{position:absolute;inset:0;width:100%;height:100%}
@@ -144,7 +144,7 @@ function got(d){if(d.t!='me')return;CHS[d.name]=d.ch;if(!friends.some(f=>f.id==d
 function invite(id){const send=()=>{talk(id,{...hello('inv'),room:me.code,mode:pick_,modeName});msg.textContent='Taklif yuborildi'};
  if(peer&&isHost&&me.code)return send();if(!hosting)$('lbx').click();hosting=true;me.code='';$('host').click();let n=0;const t=setInterval(()=>{if(me.code){clearInterval(t);send()}else if(++n>40){clearInterval(t);msg.textContent='Xona ochilmadi'}},250)}
 function presence(){if(!window.Peer)return msg.textContent='Internet yo‘q';net=new Peer(U+myId_);
- net.on('error',e=>{msg.textContent=e.type=='peer-unavailable'?'Bu ID hozir o‘yinda emas':'Ulanishda xato. Sahifani yangilang'});
+ net.on('error',e=>{if(e.type!='peer-unavailable'){const n=net;setTimeout(()=>{if(net===n&&!n.open){n.destroy();presence()}},6000)}msg.textContent=e.type=='peer-unavailable'?'Bu ID hozir o‘yinda emas':'Ulanishda xato. Sahifani yangilang'});
  net.on('disconnected',()=>setTimeout(()=>!net.destroyed&&net.reconnect(),2000));
  net.on('connection',c=>c.on('data',d=>{if(d.t=='who')c.send(hello('me'));else if(d.t=='inv'){CHS[d.name]=d.ch;c.send(hello('me'));toast(d)}else got(d)}))}
 // taklif oynasi (10 soniya)
@@ -501,6 +501,6 @@ addEventListener('load',()=>setTimeout(()=>{for(const id of['solo','lbgo']){cons
 <script src="sorov.js?v=3"></script>
 <script src="devor.js?v=1"></script>
 <script src="ombor.js?v=1"></script>
-<script src="yangi.js?v=1"></script>
+<script src="yangi.js?v=2"></script>
 <script src="til.js?v=3"></script>
 </body></html>
