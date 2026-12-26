@@ -1,6 +1,9 @@
 // Til: o'zbek (asosiy), ingliz, rus. Faqat yozuvlar tarjima qilinadi.
 (()=>{
 const D={};`Menyu|Menu|Меню
+Parol|Password|Пароль
+Ochish|Unlock|Открыть
+Noto‘g‘ri parol|Wrong password|Неверный пароль
 Qo‘shilish|Join|Войти
 Zombi xaritasi|Zombie map|Карта зомби
 Omborxona|Warehouse|Склад

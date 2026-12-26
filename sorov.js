@@ -6,11 +6,11 @@ const pkt=(h,body)=>{let n=body.length;const l=[];do{let x=n%128;n=n/128|0;l.pus
 const socks=[],pend={};
 function open(url){let ws,buf=[],ping;try{ws=new WebSocket(url,'mqtt')}catch(e){return}ws.binaryType='arraybuffer';
  ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,0x26,0,30,...str('tt'+F.id+Math.random().toString(36).slice(2,8)),...str(ROOT+'st/'+F.id),...str('{"s":0,"t":0}')]));ws.sub=new Set();
- ws.onmessage=e=>{buf.push(...new Uint8Array(e.data));for(;;){let n=0,m=1,i=1,x;do{if(i>=buf.length)return;x=buf[i++];n+=(x&127)*m;m*=128}while(x&128);if(buf.length<i+n)return;
+ ws.onmessage=e=>{for(const x of new Uint8Array(e.data))buf.push(x);for(;;){let n=0,m=1,i=1,x;do{if(i>=buf.length)return;x=buf[i++];n+=(x&127)*m;m*=128}while(x&128);if(buf.length<i+n)return;
   const h=buf[0],b=buf.slice(i,i+n);buf=buf.slice(i+n);
-  if(h>>4==2){ws.ok=true;socks.push(ws);ws.send(pkt(0x82,[0,1,...str(ROOT+F.id+'/+'),0]));ping=setInterval(()=>ws.send(new Uint8Array([0xc0,0])),20000);beat(true)}
+  if(h>>4==2){ws.ok=true;socks.push(ws);ws.send(pkt(0x82,[0,1,...str(ROOT+F.id+'/+'),0]));ws.send(pkt(0x82,[0,3,...str(ROOT+'wall/img'),0]));ping=setInterval(()=>ws.send(new Uint8Array([0xc0,0])),20000);beat(true)}
   else if(h>>4==3){const l=b[0]*256+b[1];const tp=dec.decode(new Uint8Array(b.slice(2,2+l))).split('/'),id=tp.pop(),tx=dec.decode(new Uint8Array(b.slice(2+l)));
-   if(tp.pop()=='st'){try{(ST[id]||(ST[id]={}))[url]=JSON.parse(tx);paint()}catch(x){}}else got(id,tx)}}};
+   const k=tp.pop();if(k=='wall'){try{window.wallGot&&wallGot(JSON.parse(tx))}catch(x){}}else if(k=='st'){try{(ST[id]||(ST[id]={}))[url]=JSON.parse(tx);paint()}catch(x){}}else got(id,tx)}}};
  ws.onclose=()=>{clearInterval(ping);const k=socks.indexOf(ws);if(k>=0)socks.splice(k,1);setTimeout(()=>open(url),5000)}}
 const pub=(to,from,obj)=>{socks.forEach(w=>w.readyState==1&&w.send(pkt(0x31,[...str(ROOT+to+'/'+from),...(obj?enc.encode(JSON.stringify(obj)):[])])));return socks.length>0};
 const box=document.getElementById('menu').appendChild(document.createElement('div'));box.id='srv';
