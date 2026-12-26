@@ -3,7 +3,10 @@ window.ANIM={"Crouch_Walking":{"f":[[0,72,0,-10,99,18,-16,107,31,-32,122,54,2,10
 (()=>{
 const D=window.ANIM,V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),UPv=new T.Vector3(0,1,0),IQ=Q();
 const usable=c=>{let n=0;while(n<c.f.length&&c.f[n][1]>70)n++;return n};
-const RUN=D.Run_Backwards;RUN.f=RUN.f.slice(0,Math.max(10,usable(RUN)));
+const RUN=D.Run_Backwards;{const max=Math.max(10,usable(RUN)),f0=RUN.f[0];let best=max,bd=1e9;for(let n=8;n<=max&&n<RUN.f.length;n++){let e=0;for(let j=30;j<48;j++)e+=(RUN.f[n][j]-f0[j])**2;if(e<bd){bd=e;best=n+1}}RUN.f=RUN.f.slice(0,best)}
+const STAND=D.Rifle_Kneel_To_Stand.f[D.Rifle_Kneel_To_Stand.f.length-1];
+// oyoqlar yugurishdan, gavda tik turishdan
+const upright=s=>s.map((v,j)=>j>=30?v:STAND[j]+(j%3==1?s[1]-STAND[1]:0));
 const frame=(n,t,loop)=>{const f=D[n].f,L=f.length;let x=t*20;x=loop?((x%(L-1))+(L-1))%(L-1):Math.max(0,Math.min(L-1.001,x));const i=x|0,k=x-i;return f[i].map((v,j)=>v+(f[i+1][j]-v)*k)};
 const P3=(a,i,o)=>o.set(a[i*3],a[i*3+1],a[i*3+2]);
 const a1=V(),a2=V(),x=V(),y=V(),z=V(),M=new T.Matrix4(),q=Q();
@@ -41,7 +44,7 @@ anim=function(p,dt){const B=p.B;if(!B||!dt)return;if(!CL)charSpec(B);
  else{n='Rifle_Kneel_To_Stand';loop=false;rate=1}
  if(p.clip!==n){p.clip=n;p.at=n=='Rifle_Kneel_To_Stand'&&!(p.up>0)?9:n=='Rifle_Crouch_Walk_To_Kneel'?9:0}
  p.at+=dt*rate*dir;
- const s=frame(n,p.at,loop),W=pose(B,CP,CL,s,Math.min(1,dt*12));
+ let s=frame(n,p.at,loop);if(n=='Run_Backwards')s=upright(s);const W=pose(B,CP,CL,s,Math.min(1,dt*12));
  const ty=s[1]*.95/95;B[0].position.y+=(Math.max(.14,ty)-B[0].position.y)*Math.min(1,dt*12);b.rotation.x=0;b.position.y=0;
  const hand=p.g.userData.hand;if(hand){if(prone){const inv=B[11].getWorldQuaternion(Q()).invert().multiply(b.getWorldQuaternion(Q()));hand.quaternion.copy(inv);hand.position.set(.08,.06,.45).applyQuaternion(inv)}
   else{hand.position.set(.08,.17,.4);hand.rotation.set(.04,0,0)}}
