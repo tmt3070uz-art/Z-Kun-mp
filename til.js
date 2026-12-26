@@ -1,6 +1,9 @@
 // Til: o'zbek (asosiy), ingliz, rus. Faqat yozuvlar tarjima qilinadi.
 (()=>{
 const D={};`Menyu|Menu|Меню
+Devordagi rasm|Wall picture|Картина на стене
+Rasm yoki video tanlash|Choose photo or video|Выбрать фото или видео
+Asl rasm|Default picture|Картина по умолчанию
 Yana o‘ynash|Play again|Играть снова
 Til|Language|Язык
 Do‘stlik so‘rovi|Friend request|Запрос в друзья

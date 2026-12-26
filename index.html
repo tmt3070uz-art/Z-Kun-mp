@@ -134,7 +134,7 @@ el('button','','ID: '+myId_,top_,()=>navigator.clipboard&&navigator.clipboard.wr
 const fb=at('left:8px;top:64px;max-height:45%;overflow:auto','box');el('b','','Do‘stlar',fb);
 const add=el('div','fr',0,fb),idIn=el('input','',0,add);idIn.placeholder='Do‘st ID';idIn.inputMode='numeric';idIn.maxLength=6;
 const msg=el('div','',0,fb),list=el('div','',0,fb);
-function drawF(){list.textContent='';for(const f of friends){const r=el('div','fr',0,list);el('span','',f.name,r);el('button','','+',r,()=>invite(f.id));el('button','','×',r,()=>{friends=friends.filter(x=>x!=f);save()})}}
+function drawF(){list.textContent='';for(const f of friends){const r=el('div','fr',0,list);r.dataset.id=f.id;el('span','',f.name,r);el('button','','+',r,()=>invite(f.id));el('button','','×',r,()=>{friends=friends.filter(x=>x!=f);save()})}}
 function save(){store('tt_fr',JSON.stringify(friends));drawF()}
 window.FR={id:myId_,name,box:add,say:t=>msg.textContent=t,has:i=>friends.some(f=>f.id==i),add:(id,n)=>{if(!friends.some(f=>f.id==id)){friends.push({id,name:n});save()}}};
 el('button','','Qo‘shish',add,()=>{const id=idIn.value.trim();if(!/^\d{6}$/.test(id)||id==myId_)return msg.textContent='Do‘stning 6 xonali ID raqamini yozing';msg.textContent='Qidirilmoqda…';talk(id,{t:'who'})});
@@ -493,6 +493,7 @@ addEventListener('load',()=>setTimeout(()=>{for(const id of['solo','lbgo']){cons
 <script src="animlar.js?v=3"></script>
 <script src="effekt.js?v=1"></script>
 <script src="natija.js?v=1"></script>
-<script src="sorov.js?v=1"></script>
-<script src="til.js?v=1"></script>
+<script src="sorov.js?v=2"></script>
+<script src="devor.js?v=1"></script>
+<script src="til.js?v=2"></script>
 </body></html>
