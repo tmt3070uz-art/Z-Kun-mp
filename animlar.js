@@ -88,22 +88,25 @@ S.remove=function(...a){return rm.apply(this,a.filter(o=>{const u=o&&o.userData;
  u.dead=1;for(const m of[...u.body.children])if(m.userData.id!==undefined)u.body.remove(m);dying.push({g:o,t:0});return false}))};
 // ---- yotish ----
 window.prone=false;
-const btn=document.body.appendChild(document.createElement('div'));btn.id='prone';btn.textContent='Yotish';
-btn.style.cssText='position:fixed;right:296px;bottom:28px;z-index:3;display:none;width:62px;height:62px;border-radius:50%;background:#0008;color:#fff;font:700 13px system-ui;align-items:center;justify-content:center;touch-action:none';
 const toggle=()=>{if(me.hp<=0)return;prone=!prone;duck=false;if(prone)me.pit=0};
-KEYS.push('prone');place('prone');
+
 // kamera: o'yin sikli balandlikni qayta yozadi, shuning uchun chizishdan oldin qo'yamiz
 let camH=1.6,camT=0;const rr=R.render.bind(R);R.render=(sc,c)=>{if(c===C&&on&&me.hp>0){const t=performance.now(),dt=Math.min(.05,(t-camT)/1000);camT=t;
  camH+=((prone?.42:duck?1:1.6)-camH)*Math.min(1,dt*9);if(prone||camH<(duck?.98:1.57))C.position.y=(me.y||0)+camH}rr(sc,c)};
-btn.onpointerdown=e=>{if(edit)return;e.stopPropagation();e.preventDefault();toggle()};addEventListener('keydown',e=>{if(e.code=='KeyZ'&&on)toggle()});
+// O'tirish tugmasini 2 soniya bosib tursa yotadi
+let holdT=0,holdId=null;const dk=document.getElementById('duck'),free=e=>{if(e.pointerId===holdId){clearTimeout(holdT);holdId=null}};
+addEventListener('pointerdown',e=>{if(!on||edit||e.target.id!=='duck'||me.hp<=0||prone)return;holdId=e.pointerId;clearTimeout(holdT);
+ holdT=setTimeout(()=>{if(on&&me.hp>0&&!jy0){prone=true;duck=false;slide=0;me.pit=0}},2000)});
+addEventListener('pointerup',free);addEventListener('pointercancel',free);
+addEventListener('keydown',e=>{if(e.code=='KeyZ'&&on)toggle()});
 const st=step;step=function(dt){const mx=me.x,mz=me.z;if(prone&&(duck||jy0>0||me.hp<=0))prone=false;st(dt);
  if(prone&&Math.hypot(me.x-mx,me.z-mz)<1){me.x=mx+(me.x-mx)*.35;me.z=mz+(me.z-mz)*.35}
  if(prone)C.position.set(me.x,(me.y||0)+.45,me.z);
  for(let i=dying.length-1;i>=0;i--){const o=dying[i];o.t+=dt;zpose(o.g.userData,frame('Zombie_Dying',o.t*1.3,false),Math.min(1,dt*12));if(o.t>3.2){dying.splice(i,1);rm.call(S,o.g)}}
- btn.style.display=on?'flex':'none';btn.style.background=prone?'#c9a45c':'#0008'};
+ dk.style.background=prone?'#c9a45c':''};
 })();
 
-// vaqtinchalik tekshiruv yozuvi: yangi fayl yuklanganini bildiradi
-document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;z-index:99;left:50%;top:4px;transform:translateX(-50%);color:#ff0;font:700 14px system-ui;pointer-events:none">ANIM v8</div>');
+// versiya: faqat lobbida, o'ng tepa burchakda
+document.getElementById('menu').insertAdjacentHTML('beforeend','<div style="position:fixed;z-index:99;right:8px;top:6px;color:#fff;font:600 11px system-ui;text-shadow:0 0 3px #000;pointer-events:none">v8</div>');
 
 {const kl=kill;kill=function(id){const g=Z[id]&&Z[id].g;kl(id);if(g&&g.userData.bones){const i=dying.findIndex(d=>d.g===g);if(i>=0){dying.splice(i,1);S.remove(g)}}}}
