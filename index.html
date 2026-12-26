@@ -96,7 +96,7 @@ window.ldPick=zm=>{const n=zm?'zm':'tdm'+(1+Math.random()*3|0);return['url('+IMG
 <script src="map1.js"></script>
 <script src="map2.js"></script>
 <script src="fighters.js"></script>
-<script src="data1.js?v=6"></script><script>
+<script src="data1.js?v=90"></script><script>
 (()=>{
 const css=`#menu{display:flex;padding:0;overflow:hidden;background:linear-gradient(#8d6f9d,#e3b3bd 45%,#eee3ee 58%,#4a3d55);touch-action:manipulation}
 #lv{position:absolute;inset:0;width:100%;height:100%}
@@ -136,7 +136,7 @@ const add=el('div','fr',0,fb),idIn=el('input','',0,add);idIn.placeholder='Do‘s
 const msg=el('div','',0,fb),list=el('div','',0,fb);
 function drawF(){list.textContent='';for(const f of friends){const r=el('div','fr',0,list);r.dataset.id=f.id;el('span','',f.name,r);el('button','','+',r,()=>invite(f.id));el('button','','×',r,()=>{friends=friends.filter(x=>x!=f);save()})}}
 function save(){store('tt_fr',JSON.stringify(friends));drawF()}
-window.FR={id:myId_,name,box:add,say:t=>msg.textContent=t,has:i=>friends.some(f=>f.id==i),add:(id,n)=>{if(!friends.some(f=>f.id==id)){friends.push({id,name:n});save()}}};
+window.FR={join:d=>accept(d),id:myId_,name,box:add,say:t=>msg.textContent=t,has:i=>friends.some(f=>f.id==i),add:(id,n)=>{if(!friends.some(f=>f.id==id)){friends.push({id,name:n});save()}}};
 el('button','','Qo‘shish',add,()=>{const id=idIn.value.trim();if(!/^\d{6}$/.test(id)||id==myId_)return msg.textContent='Do‘stning 6 xonali ID raqamini yozing';msg.textContent='Qidirilmoqda…';talk(id,{t:'who'})});
 const hello=t=>({t,id:myId_,name:name(),ch:myCh});
 function talk(id,m){if(!net||!net.open)return msg.textContent='Internetga ulanilmoqda, birozdan so‘ng urining';const c=net.connect(U+id,{reliable:true});c.on('open',()=>c.send(m));c.on('data',got);setTimeout(()=>{if(!c.open)msg.textContent='Do‘stingiz hozir o‘yinda emas';c.close()},8000)}
@@ -213,7 +213,7 @@ const tint={};function hands(){const c=CHD[myCh];if(!c||!c.p[3])return;if(!tint[
  gunM.traverse(o=>{if(!o.isMesh||!o.material.color)return;if(o.userData.sleeve===undefined)o.userData.sleeve=o.material.color.getHex()==0x3b4433;if(o.userData.sleeve)o.material=tint[myCh]})}
 const st=step;step=function(dt){for(const id in P)if(id in cr)P[id].cr=cr[id];st(dt);
  self.visible=false;if(!on){if(body)body.g.visible=false;return}
- crT-=dt;const cv=window.prone?2:duck?1:0;if(peer&&(cv!==sent||crT<=0)){sent=cv;crT=1;const m={t:'cr',v:cv,id:myId()};if(isHost)conns.forEach(c=>c.send(m));else if(hostC&&hostC.open)hostC.send(m)}
+ crT-=dt;const cv=window.prone?2:slide>0?3:duck?1:0;if(peer&&(cv!==sent||crT<=0)){sent=cv;crT=1;const m={t:'cr',v:cv,id:myId()};if(isHost)conns.forEach(c=>c.send(m));else if(hostC&&hostC.open)hostC.send(m)}
  if(!body||body.id!==myCh){if(body)S.remove(body.g);body=mine()}
  hands();const off=slide>0?.62:duck?.68:.58;body.g.visible=me.hp>0;
  body.g.position.set(me.x+Math.sin(me.yaw)*off,(me.y||0)+jy0,me.z+Math.cos(me.yaw)*off);body.g.rotation.y=me.yaw;body.g.scale.y=duck?.82:1;
@@ -455,11 +455,16 @@ take.onpointerdown=e=>{e.stopPropagation();if(!offer)return;give(offer.id);S.rem
 const send=d=>{if(isHost)conns.forEach(c=>c.send(d));else if(hostC&&hostC.open)hostC.send(d)};
 const roll=(s,i)=>{if(s.busy>performance.now()||offer){me.pts+=s.cost;return}s.busy=performance.now()+14000;s.open=14;send({t:'cb',i,ms:14000});
  const o={s,i,g:new T.Group(),start:performance.now(),last:0,id:1};o.g.position.set(s.x,1.5,s.z);S.add(o.g);offer=o};
-const got=(c,d)=>{if(d.t=='cb'&&shops[d.i]){shops[d.i].busy=d.ms?performance.now()+d.ms:0;if(isHost)conns.forEach(x=>x!==c&&x.send(d))}if(d.t=='bq'&&!isHost)d.n.forEach((n,i)=>W[i].n=n);if(d.t=='br'&&isHost&&W[d.i]&&W[d.i].n<6){W[d.i].n++;if(P[c.peer])P[c.peer].pts+=10}};
+const see={},unsee=i=>{if(see[i]){S.remove(see[i].g);delete see[i];shops[i].open=0}};
+const got=(c,d)=>{if(d.t=='cbx'&&offer&&offer.i==d.i){me.pts+=offer.s.cost;S.remove(offer.g);offer.s.open=0;offer=null}
+if(d.t=='cb'&&shops[d.i]){
+if(isHost&&d.ms&&offer&&offer.i==d.i){c.send({t:'cbx',i:d.i});return}
+unsee(d.i);const s=shops[d.i];s.busy=d.ms?performance.now()+d.ms:0;if(d.ms){s.open=14;const o=see[d.i]={g:new T.Group(),start:performance.now(),last:0};o.g.position.set(s.x,1.5,s.z);S.add(o.g)}if(isHost)conns.forEach(x=>x!==c&&x.send(d))}if(d.t=='bq'&&!isHost)d.n.forEach((n,i)=>W[i].n=n);if(d.t=='br'&&isHost&&W[d.i]&&W[d.i].n<6){W[d.i].n++;if(P[c.peer])P[c.peer].pts+=10}};
 const seen=new WeakSet();let last=0,sync=0;
 function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000);last=t;
  for(const c of[...conns,hostC])if(c&&!seen.has(c)){seen.add(c);c.on('data',d=>got(c,d))}
  shops.forEach((s,i)=>{if(s.cost==1200&&!s.mb){s.mb=true;s.f=()=>roll(s,i)}});
+ for(const i in see){const o=see[i],age=(t-o.start)/1000;if(age<4&&t-o.last>80+age*age*25){o.last=t;o.g.clear();gunModel(1+Math.random()*11|0,o.g);o.g.scale.setScalar(1.6)}o.g.rotation.y+=dt;if(age>14)unsee(i)}
  if(offer){const age=(t-offer.start)/1000;if(age<4){if(t-offer.last>80+age*age*25){offer.last=t;offer.id=1+Math.random()*11|0;offer.g.clear();gunModel(offer.id,offer.g);offer.g.scale.setScalar(1.6)}}
   if(age>14){S.remove(offer.g);offer.s.busy=0;offer=null}}
  if(offer){const ok=t-offer.start>4000&&Math.hypot(me.x-offer.s.x,me.z-offer.s.z)<3;take.style.display=ok?'block':'none';take.textContent='Olish: '+G[offer.id][0];offer.g.rotation.y+=dt}else take.style.display='none';
@@ -468,7 +473,7 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000)
  for(const w of W)w.m.forEach((m,k)=>m.visible=k<w.n);
  if(isHost&&my()&&(sync+=dt)>.3){sync=0;send({t:'bq',n:W.map(w=>w.n)})}}
 requestAnimationFrame(tick)})();
-</script><script src="guns4.js?v=5"></script><script src="muz3.js?v=4"></script><script src="hands.js"></script><script src="lobby.js?v=6"></script><script src="online.js?v=2"></script>
+</script><script src="guns4.js?v=5"></script><script src="muz3.js?v=4"></script><script src="hands.js"></script><script src="lobby.js?v=6"></script><script src="online.js?v=3"></script>
 <script>
 // o'yinga kirishda yuklash ekrani
 (()=>{
@@ -492,8 +497,10 @@ addEventListener('load',()=>setTimeout(()=>{for(const id of['solo','lbgo']){cons
 </style>
 <script src="animlar.js?v=3"></script>
 <script src="effekt.js?v=1"></script>
-<script src="natija.js?v=1"></script>
-<script src="sorov.js?v=2"></script>
+<script src="natija.js?v=2"></script>
+<script src="sorov.js?v=3"></script>
 <script src="devor.js?v=1"></script>
-<script src="til.js?v=2"></script>
+<script src="ombor.js?v=1"></script>
+<script src="yangi.js?v=1"></script>
+<script src="til.js?v=3"></script>
 </body></html>

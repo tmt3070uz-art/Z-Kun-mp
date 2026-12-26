@@ -17,7 +17,7 @@ const box=document.getElementById('menu').appendChild(document.createElement('di
 document.head.appendChild(document.createElement('style')).textContent=`#srv{position:fixed;right:8px;top:56px;z-index:40;display:flex;flex-direction:column;gap:6px;max-height:60%;overflow:auto}
 #srv>div{display:flex;gap:8px;align-items:center;background:#000d;color:#fff;border:1px solid #ffc921;border-radius:8px;padding:8px}#srv button{padding:6px 12px;border:0;border-radius:6px;font:700 14px system-ui;background:#3fae8e;color:#fff}`;
 function drop(id){if(pend[id]){pend[id].remove();delete pend[id]}}
-function got(id,text){if(!/^\d{6}$/.test(id)||id==F.id)return;let m;try{m=JSON.parse(text)}catch(e){return drop(id)}
+function got(id,text){if(id.startsWith('m-')){try{window.chatGot&&chatGot(id.slice(2),JSON.parse(text))}catch(e){}return}if(!/^\d{6}$/.test(id)||id==F.id)return;let m;try{m=JSON.parse(text)}catch(e){return drop(id)}
  const nm=String(m.name||id).slice(0,12);
  if(m.t=='ok'){F.add(id,nm);pub(F.id,id);return}
  if(m.t!='rq'||pend[id])return;
@@ -26,6 +26,7 @@ function got(id,text){if(!/^\d{6}$/.test(id)||id==F.id)return;let m;try{m=JSON.p
  const r=pend[id]=box.appendChild(document.createElement('div'));r.appendChild(document.createElement('b')).textContent=nm;
  r.appendChild(document.createElement('span')).textContent='Do‘stlik so‘rovi';
  for(const[t,f]of[['Qabul qilish',ok],['Rad etish',()=>{pub(F.id,id);drop(id)}]]){const b=r.appendChild(document.createElement('button'));b.textContent=t;b.onclick=f}}
+window.MQ=(to,name,obj)=>pub(to,name,obj);
 const inp=F.box.querySelector('input');
 F.box.querySelector('button').onclick=()=>{const id=inp.value.trim();
  if(!/^\d{6}$/.test(id)||id==F.id)return F.say('Do‘stning 6 xonali ID raqamini yozing');
@@ -34,8 +35,10 @@ F.box.querySelector('button').onclick=()=>{const id=inp.value.trim();
 // holat: 0 offline, 1 online, 2 o'yinda
 const ST={};let last=-1,sent=0;
 const state=id=>Math.max(0,...Object.values(ST[id]||{}).map(v=>Date.now()-v.t<45000?v.s|0:0));
-function beat(force){const s=document.hidden?0:on?2:1;if(!force&&s==last&&Date.now()-sent<15000)return;last=s;sent=Date.now();pub('st',F.id,{s,t:sent})}
+function beat(force){const s=document.hidden?0:on?2:1;if(!force&&s==last&&Date.now()-sent<15000)return;last=s;sent=Date.now();pub('st',F.id,{s,t:sent,j:s==2&&window.joinInfo?joinInfo():null})}
 function paint(){document.querySelectorAll('#menu .fr[data-id]').forEach(r=>{const id=r.dataset.id;r.dataset.s=state(id);
+ const v=Object.values(ST[id]||{}).find(v=>v.j&&Date.now()-v.t<45000);let b=r.querySelector('.jn');
+ if(v&&r.dataset.s=='2'){if(!b){b=r.appendChild(document.createElement('button'));b.className='jn';b.textContent='Qo‘shilish'}b.onclick=()=>joinFriend(v.j)}else if(b)b.remove();
  socks.forEach(w=>{if(w.readyState==1&&!w.sub.has(id)){w.sub.add(id);w.send(pkt(0x82,[0,2,...str(ROOT+'st/'+id),0]))}})})}
 setInterval(()=>{beat();paint()},1000);document.addEventListener('visibilitychange',()=>beat());
 document.head.appendChild(document.createElement('style')).textContent=`#menu .fr[data-id]>span::before{content:'';display:inline-block;width:.45em;height:.45em;margin-right:.25em;vertical-align:top;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAARCAYAAADQWvz5AAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAADk0lEQVR4nD3RwW9UZRSG8fec83333pkWFEw1KBKokpDYKLGpBkFSu4CFJhpBo4nEuIEtLtiyYMtCElewNXFhLBqJO22ISRMVQwi0BhWsGEql03Y6tJ2Ze+93znEh8U/4PQ91VjbAUMSqi9z6grWO3v7iS7R+mx2p2q39BbDLlVFZnIuPPT69Z3x85tHXxoHBQtaLQksRsDOo21pDI/UA7fKtb76yP6d/mBjZvPnUk41sHNYvlmZmUcgAegnox0b/PtHl1kDz7MGPjk0NvDjKvSxaxRHkCy3Cept/Of+p6v17n4w9O3ySJQCtRfT+umW6vuFmADgjI+EUAh6Q4XZdn9v5+psf7z56VMrmoAVoyYvffq1yZ+786O7h48SsnZnrKJdXpIHEZA6RACKD1gnRSs2FQBxOzl661Ny2Y/jEwIF9wtjo6B/Tl4/sHMiOU6NZd2Z/ZW2vSuEKqMGEoMRIBhA5AIiAeBBUP612/OrFi0eoNOWFn3/MN1X9M1uKwjC/IN3lFYqWwKoQYggE7g53BxGBiGBmFFRle7Np/b/vnmnf/D0Pcz9d2fuE0p6NO/NUm1MTgEEhTIAGCAWADQ4HYHAH3IEgzFW/64+EsGfhxsxeLpdaEzE5e6+yPBkolYA5iATkAAEgGAjpIc3ARGAHihgtasWdf+5OBHYbyiWAzcFIyFlgRgAAZsBRglzhBIAIBAKbwUyRtEajyNF+sDrEFGKr0goiBPcargYhhrsjkcKgIAfYATODw+BkICKwALUmFIODLY5bt0w5uylKRiC4ONQNLgxlQInhFiAeQESo3WAsqJmhTlwb2eZt26f4qReev1Zm4SbyzEtL5sKorf7/kIgAYKgBTkCMEQpHclhfcm/VenN47+g13nH4cNlGPL1mwoi5Vlp7jAJoiVAbqHroiv91SykhuLhxpgvJOd/xzOmBXcMlo2jIyBtvTS42Bi+shzwiNkwdShAwBQCAs6NKNQwEh2iSaG2SeIflwr7335tEoyHcT2zNQ4cke+XVE/PIzvW4KcqFKGWoHabBlQQKgcEDUihkoU5yK5Xnnnvn7RPF2Kj0MjLaWFqGWEJeV9z/7nu7enFyYkj1VJbKcWEvzBPIDU6M5KG/VKXL3U2bzh748NhUOHCQ151Mswy0utJBJEOsa8SqL1he0iuff4b56zdGItP+SLwLScGSzS13q+nhl1+aGfvgXWBoq/Rc1IomKiP8C2AN9Xb5c87wAAAAAElFTkSuQmCC) center/contain no-repeat}

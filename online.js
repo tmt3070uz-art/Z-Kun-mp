@@ -70,6 +70,7 @@ function host(n,tries){
       if(m&&tdmBots&&MODE=='tdm')addBot(m.team)})});
 }
 
+window.joinPub=pid=>{if(busy)return;busy=true;audio();if(peer)peer.destroy();hostC=null;conns=[];const p=peer=new Peer();p.on('error',()=>{busy=false;say('')});p.on('open',()=>join(p.connect(pid,{reliable:true}),4))};
 const click=go.onclick;
 go.onclick=e=>{
   if(busy)return;

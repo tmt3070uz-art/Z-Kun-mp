@@ -450,7 +450,7 @@ addEventListener('pointerdown',e=>{if(!on)return;const id=e.target.id;if(id=='sz
  if(id=='chat'){cid=e.pointerId;pick=-1;$('wheel').style.display='block';return}
  if(id=='joy'){jid=e.pointerId;joy(e);return}
  if(id=='rel'){reload();return}
- if(id=='buy'){const i=nearWin();if(i>=0){if(me.hp>0&&performance.now()>fixAt){fixAt=performance.now()+800;if(isHost){B[i]++;me.pts+=10}else hostC.send({t:'fix',i})}return}const s=near();if(s&&me.pts>=s.cost&&me.hp>0){me.pts-=s.cost;s.open=2;s.f()}return}
+ if(id=='buy'){const i=nearWin();if(i>=0){if(me.hp>0&&performance.now()>fixAt){fixAt=performance.now()+800;if(isHost){B[i]++;me.pts+=10}else hostC.send({t:'fix',i})}return}const s=near();if(s&&me.pts>=s.cost&&me.hp>0&&!(s.busy>performance.now())){me.pts-=s.cost;s.open=2;s.f()}return}
  if(id=='fire'){firing=true;fid=e.pointerId}
  look[e.pointerId]=[e.clientX,e.clientY]});
 addEventListener('pointermove',e=>{if(e.pointerId==cid){let best=80;pick=-1;[...$('wheel').children].forEach((el,i)=>{const r=el.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);if(d<best){best=d;pick=i}});[...$('wheel').children].forEach((el,i)=>el.className=i==pick?'on':'')}if(drag){const d=$(drag),f=(v,m)=>Math.max(0,Math.min(1,v/m));pos[drag]=[f(e.clientX-d.offsetWidth/2,innerWidth-d.offsetWidth),f(e.clientY-d.offsetHeight/2,innerHeight-d.offsetHeight)];place(drag);return}if(e.pointerId==jid)joy(e);

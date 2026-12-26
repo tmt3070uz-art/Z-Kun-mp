@@ -1,6 +1,20 @@
 // Til: o'zbek (asosiy), ingliz, rus. Faqat yozuvlar tarjima qilinadi.
 (()=>{
 const D={};`Menyu|Menu|Меню
+Qo‘shilish|Join|Войти
+Zombi xaritasi|Zombie map|Карта зомби
+Omborxona|Warehouse|Склад
+Xabar yozing|Type a message|Сообщение
+Avval do‘st qo‘shing|Add a friend first|Сначала добавьте друга
+Salom|Hi|Привет
+Yaxshi|Good|Хорошо
+Raxmat|Thanks|Спасибо
+Ha|Yes|Да
+Yo‘q|No|Нет
+Ok|Ok|Ок
+Nima o‘ynaymiz?|What shall we play?|Во что играем?
+Arena|Arena|Арена
+Snayper|Sniper|Снайпер
 Devordagi rasm|Wall picture|Картина на стене
 Rasm yoki video tanlash|Choose photo or video|Выбрать фото или видео
 Asl rasm|Default picture|Картина по умолчанию
