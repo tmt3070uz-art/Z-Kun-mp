@@ -136,6 +136,7 @@ const add=el('div','fr',0,fb),idIn=el('input','',0,add);idIn.placeholder='Do‘s
 const msg=el('div','',0,fb),list=el('div','',0,fb);
 function drawF(){list.textContent='';for(const f of friends){const r=el('div','fr',0,list);el('span','',f.name,r);el('button','','+',r,()=>invite(f.id));el('button','','×',r,()=>{friends=friends.filter(x=>x!=f);save()})}}
 function save(){store('tt_fr',JSON.stringify(friends));drawF()}
+window.FR={id:myId_,name,box:add,say:t=>msg.textContent=t,has:i=>friends.some(f=>f.id==i),add:(id,n)=>{if(!friends.some(f=>f.id==id)){friends.push({id,name:n});save()}}};
 el('button','','Qo‘shish',add,()=>{const id=idIn.value.trim();if(!/^\d{6}$/.test(id)||id==myId_)return msg.textContent='Do‘stning 6 xonali ID raqamini yozing';msg.textContent='Qidirilmoqda…';talk(id,{t:'who'})});
 const hello=t=>({t,id:myId_,name:name(),ch:myCh});
 function talk(id,m){if(!net||!net.open)return msg.textContent='Internetga ulanilmoqda, birozdan so‘ng urining';const c=net.connect(U+id,{reliable:true});c.on('open',()=>c.send(m));c.on('data',got);setTimeout(()=>{if(!c.open)msg.textContent='Do‘stingiz hozir o‘yinda emas';c.close()},8000)}
@@ -163,14 +164,14 @@ function modes(){const s=at('','full rj');let tab=1,online=window.netOn!==false;
  const who=['Online','Yakka'].map((n,i)=>el('button','',n,head,()=>{online=!i;paint()}));
  el('span','',0,head);el('button','x','✕',head,()=>s.remove());s.append(body);
  function paint(){tabs.forEach((b,i)=>b.classList.toggle('on',(i==0)==!!tab));who.forEach((b,i)=>b.classList.toggle('on',(i==0)==online));body.textContent='';
-  (tab?[...$('mp').children]:[null,'z']).forEach((m,k)=>{const z=m=='z';if(z)m=null;const n=m?m.textContent:z?'Oxirgi bekat':'Tungi shahar';const c=el('button','',n,body,()=>{
+  (tab?[...$('mp').children]:[null,'z']).forEach((m,k)=>{const z=m=='z';if(z)m=null;const n=m?(window.uz?uz(m):m.textContent):z?'Oxirgi bekat':'Tungi shahar';const c=el('button','',n,body,()=>{
    $('gm').children[tab].click();if(m)m.click();else window.useZ=z;modeName=n;try{localStorage.setItem('tt_mode',JSON.stringify([tab,n]))}catch(e){}window.netOn=online;store('tt_net',online?'1':'0');if(!online&&peer){$('lbx').click();party=[];hosting=true}else if(peer)lbSend();s.remove();draw()});
    const img={BuShaxar:'bushaxar',Kanteynr:'kanteynr',Kema:'kema',Ombor:'ombor','Katta ombor':'katta','Muz mahalla':'muz','Tungi shahar':'tungi','Oxirgi bekat':'bekat','Eski zavod':'zavod'}[n];
     c.style.background=`linear-gradient(#0000 45%,#000b),`+(img?`url(${IMG['maps/'+img]}) center/cover`:`linear-gradient(hsl(${k*67+200} 40% 65%),hsl(${k*67+200} 30% 25%))`);c.style.color='#fff';c.style.textShadow='0 1px 4px #000'})}
  paint()}
 addEventListener('load',()=>setTimeout(()=>{try{const v=JSON.parse(localStorage.getItem('tt_mode'));if(!v)return;let[t,n]=v;n={Nuketown:'BuShaxar',Shipment:'Kanteynr',Hijacked:'Kema'}[n]||n;$('gm').children[t].click();
- const m=t&&[...$('mp').children].find(b=>b.textContent===n);if(m)m.click();else if(!t)window.useZ=n==='Oxirgi bekat';modeName=n;draw()}catch(e){}},0));
-function draw(){mb.textContent='Rejim tanlash: '+modeName;goB.textContent=hosting?'BOSHLASH':'Kutilmoqda…'}
+ const m=t&&[...$('mp').children].find(b=>(window.uz?uz(b):b.textContent)===n);if(m)m.click();else if(!t)window.useZ=n==='Oxirgi bekat';modeName=n;draw()}catch(e){}},0));
+function draw(){mb.textContent='Rejim tanlash: '+modeName;goB.dataset.h=hosting?'1':'';goB.textContent=hosting?'BOSHLASH':'Kutilmoqda…'}
 // inventar va sozlamalar
 const br=at('right:8px;bottom:8px;display:flex;gap:6px');
 el('button','','⚙️',br,()=>{$('set').style.display='flex';pct()});
@@ -467,7 +468,7 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000)
  for(const w of W)w.m.forEach((m,k)=>m.visible=k<w.n);
  if(isHost&&my()&&(sync+=dt)>.3){sync=0;send({t:'bq',n:W.map(w=>w.n)})}}
 requestAnimationFrame(tick)})();
-</script><script src="guns4.js?v=5"></script><script src="muz3.js?v=4"></script><script src="hands.js"></script><script src="lobby.js?v=6"></script><script src="online.js?v=1"></script>
+</script><script src="guns4.js?v=5"></script><script src="muz3.js?v=4"></script><script src="hands.js"></script><script src="lobby.js?v=6"></script><script src="online.js?v=2"></script>
 <script>
 // o'yinga kirishda yuklash ekrani
 (()=>{
@@ -491,4 +492,7 @@ addEventListener('load',()=>setTimeout(()=>{for(const id of['solo','lbgo']){cons
 </style>
 <script src="animlar.js?v=3"></script>
 <script src="effekt.js?v=1"></script>
+<script src="natija.js?v=1"></script>
+<script src="sorov.js?v=1"></script>
+<script src="til.js?v=1"></script>
 </body></html>

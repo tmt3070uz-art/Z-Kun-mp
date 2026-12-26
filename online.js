@@ -73,7 +73,7 @@ function host(n,tries){
 const click=go.onclick;
 go.onclick=e=>{
   if(busy)return;
-  if(pick_=='tdm'&&netOn&&window.Peer&&!(peer&&conns.length)&&go.textContent=='BOSHLASH'){
+  if(pick_=='tdm'&&netOn&&window.Peer&&!(peer&&conns.length)&&go.dataset.h){
     const nk=$('nick');if(!nk.value.trim())nk.value='O‘yinchi';
     if(!named())return;audio();try{document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}
     search(0);return}
