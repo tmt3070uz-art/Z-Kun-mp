@@ -4,6 +4,7 @@ window.ANIM={"Crouch_Walking":{"f":[[0,72,0,-10,99,18,-16,107,31,-32,122,54,2,10
 const D=window.ANIM,V=()=>new T.Vector3(),Q=()=>new T.Quaternion(),UPv=new T.Vector3(0,1,0),IQ=Q();
 const usable=c=>{let n=0;while(n<c.f.length&&c.f[n][1]>70)n++;return n};
 const RUN=D.Run_Backwards;{const max=Math.max(10,usable(RUN)),f0=RUN.f[0];let best=max,bd=1e9;for(let n=8;n<=max&&n<RUN.f.length;n++){let e=0;for(let j=30;j<48;j++)e+=(RUN.f[n][j]-f0[j])**2;if(e<bd){bd=e;best=n+1}}RUN.f=RUN.f.slice(0,best)}
+{const F=RUN.f,L=F.length-1;RUN.f=F.map((f,i)=>{const o=f.slice(),h=F[(i+(L>>1))%L];for(let j=0;j<3;j++)for(let c=0;c<3;c++)o[(13+j)*3+c]=c==0?-h[(10+j)*3]:h[(10+j)*3+c];return o})}
 const STAND=D.Rifle_Kneel_To_Stand.f[D.Rifle_Kneel_To_Stand.f.length-1];
 // oyoqlar yugurishdan, gavda tik turishdan
 const upright=s=>s.map((v,j)=>j>=30?v:STAND[j]+(j%3==1?s[1]-STAND[1]:0));
@@ -34,20 +35,21 @@ anim=function(p,dt){const B=p.B;if(!B||!dt)return;if(!CL)charSpec(B);
  const shooting=p.shot>0;if(shooting){p.shot-=dt;p.fire=.3}p.fire=Math.max(0,(p.fire||0)-dt);
  const prone=p.cr===2,crouch=p.cr&&!prone;if(p.wasC&&!p.cr)p.up=1.2;p.wasC=crouch;p.up=Math.max(0,(p.up||0)-dt);
  let n,dir=1,loop=true,rate=Math.max(.6,Math.min(1.5,p.spd/2));
- if(p.hp<=0){n=(p.g.id%2)?'Death_From_The_Front':'Dying';loop=false;rate=1}
+ if(p.hp<=0){n=(p.g.id%2)?'Death_From_The_Front':'Dying';loop=false;rate=1.4}
  else if(prone){if(mv){n=fw<0?'Prone_Backwards_Stop':'Prone_Forward'}else{n='Prone_Firing_Rifle';rate=p.fire?1:0}}
  else if(p.jt>0){n='Jump_Down';loop=false;rate=1}
  else if(crouch){if(mv){if(side){n='Walk_Crouching_Right';dir=rt>0?1:-1}else{n='Crouch_Walking';dir=fw<0?-1:1}}else{n='Rifle_Crouch_Walk_To_Kneel';loop=false;rate=0}}
  else if(mv){if(side){n='Strafing';dir=rt>0?1:-1;rate=Math.max(.7,Math.min(1.4,p.spd/3.5))}
-  else if(p.hp<35&&fw>0&&p.spd<2.5){n='Injured_Walk';rate=p.spd/1}else{n='Run_Backwards';dir=fw<0?1:-1;rate=Math.max(.6,Math.min(1.5,p.spd/3.5))}}
+  else if(p.hp<20&&fw>0&&p.spd<2.5){n='Injured_Walk';rate=p.spd/1}else{n='Run_Backwards';dir=fw<0?1:-1;rate=Math.max(.6,Math.min(1.5,p.spd/3.5))}}
  else if(Math.abs(turn)>.8){n='Turn_Left_45_Degrees';dir=turn>0?1:-1;rate=1}
  else{n='Rifle_Kneel_To_Stand';loop=false;rate=1}
- if(p.clip!==n){p.clip=n;p.at=n=='Rifle_Kneel_To_Stand'&&!(p.up>0)?9:n=='Rifle_Crouch_Walk_To_Kneel'?9:0}
+ if(p.clip!==n){p.clip=n;p.at=!loop&&p.hp<=0?1.15:n=='Rifle_Kneel_To_Stand'&&!(p.up>0)?9:n=='Rifle_Crouch_Walk_To_Kneel'?9:0}
  p.at+=dt*rate*dir;
  let s=frame(n,p.at,loop);if(n=='Run_Backwards')s=upright(s);const W=pose(B,CP,CL,s,Math.min(1,dt*12));
  const ty=s[1]*.95/95;B[0].position.y+=(Math.max(.14,ty)-B[0].position.y)*Math.min(1,dt*12);b.rotation.x=0;b.position.y=0;
- const hand=p.g.userData.hand;if(hand){if(prone){const inv=B[11].getWorldQuaternion(Q()).invert().multiply(b.getWorldQuaternion(Q()));hand.quaternion.copy(inv);hand.position.set(.08,.06,.45).applyQuaternion(inv)}
-  else{hand.position.set(.08,.17,.4);hand.rotation.set(.04,0,0)}}
+ const hand=p.g.userData.hand;if(hand){b.updateMatrixWorld(true);const inv=B[11].getWorldQuaternion(Q()).invert().multiply(b.getWorldQuaternion(Q()));
+  hand.quaternion.copy(inv);hand.position.set(.08,prone?.06:.1,(prone?.45:.38)-(shooting?.06:0)).applyQuaternion(inv);
+  hand.visible=!(p.hp<=0&&p.at>1.7)}
  if(p.hb){const[bd,hd]=p.hb;bd.rotation.x=prone?Math.PI/2:0;bd.position.set(0,prone?.25:crouch?.55:.78,0);hd.position.set(0,prone?.35:crouch?1.25:1.74,prone?-.85:0)}
  if(p.hp>0&&!prone&&window.armIK)armIK(p)};
 // ---- zombilar ----

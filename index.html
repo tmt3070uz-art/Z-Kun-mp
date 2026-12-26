@@ -263,13 +263,6 @@ const GH={},IK=(B,i,S0,E,H,T_,pole)=>{const l1=E.distanceTo(S0),l2=H.distanceTo(
 // o'yinda: ikkala qo'l qurolni ushlab turadi (har bir persanaj uchun)
 window.armIK=p=>{const B=p.B,h=p.g.userData.hand,id=parseInt(p.g.userData.key);if(!B||!(id>=0))return;
  const sup=GH[id]||(GH[id]=gunModel(id,new T.Group()).h),par=B[11],o=V(0,1.22,0);
- { // jonliroq harakat: yurishda qadam, gavda va qurol tebranadi; turganda nafas va atrofga qarash
-  const t=performance.now()/1000,m=Math.min(1,(p.spd||0)/3),i=1-m,ph=p.ph||0,sn=Math.sin(ph),cs=Math.cos(ph),f=p.fz??(p.fz=Math.random()*6);
-  B[1].rotation.x-=sn*.3*m;B[3].rotation.x+=sn*.3*m;B[2].rotation.x+=Math.max(0,cs)*.45*m;B[4].rotation.x+=Math.max(0,-cs)*.45*m;
-  B[11].rotation.x+=.14*m+Math.sin(t*2+f)*.03*i;B[11].rotation.y+=sn*.14*m+Math.sin(t*.7+f)*.22*i;
-  B[0].position.y+=Math.abs(sn)*.06*m+Math.sin(t*2+f)*.008*i;
-  h.position.set(.08+sn*.025*m+Math.sin(t*1.3+f)*.012*i,.17+Math.abs(cs)*.07*m+Math.sin(t*2+f)*.015*i,.4-(p.shot>0?.07:0));
-  h.rotation.x=Math.sin(ph*2)*.07*m+Math.sin(t*1.1+f)*.04*i-(p.shot>0?.09:0)}
  p.g.updateMatrixWorld(true);const at=v=>par.worldToLocal(h.localToWorld(v)).add(o);
  const rl=p.rl>0?Math.sin(Math.min(1,p.rl/1.8)*3.14):0;
  const right=at(V(0,-.1,.1)),left=at(sup[2]>0?V(.035,-.12,.09):V(sup[0],sup[1]+.02-rl*.2,Math.max(sup[2],-.22)+rl*.12));
@@ -496,6 +489,6 @@ addEventListener('load',()=>setTimeout(()=>{for(const id of['solo','lbgo']){cons
 #menu .L.rj .grid button{width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:none!important;align-self:center}
 #menu .L.rj .grid:has(>:nth-child(2):last-child){grid-template-rows:auto!important;grid-auto-columns:min(calc(50% - 5px),calc((100dvh - 90px)*16/9))!important}
 </style>
-<script src="animlar.js?v=2"></script>
+<script src="animlar.js?v=3"></script>
 <script src="effekt.js?v=1"></script>
 </body></html>
