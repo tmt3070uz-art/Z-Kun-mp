@@ -64,11 +64,16 @@ html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overscroll-beha
 #set .cols{flex:none;overflow:visible;min-height:auto}
 #set .bar{position:static;gap:5px;max-width:none}
 #set .bar button{flex:1;width:auto;min-width:0;padding:11px 4px}
-</style><style>#menu:not(.rd)>*{visibility:hidden}#menu:not(.rd){background:#8d6f9d!important}#menu:not(.rd)::after{content:"Yuklanmoqda…";position:fixed;top:46%;left:0;right:0;text-align:center;color:#fff;font:700 20px system-ui}</style></head><body>
+</style><script>
+// yuklash rasmi: zombi rejimiga alohida, boshqa rejimlarga tasodifiy
+window.ldPick=zm=>{const n=zm?'zm':'tdm'+(1+Math.random()*3|0);return['url(load/'+n+'.jpg)',n=='tdm1'?'center top':'center bottom']};
+{let zm=true;try{const v=JSON.parse(localStorage.getItem('tt_mode'));if(v)zm=!v[0]}catch(e){}const[u,p]=ldPick(zm),r=document.documentElement.style;r.setProperty('--ld',u);r.setProperty('--lp',p)}
+</script><style>#menu:not(.rd)>*{visibility:hidden}#menu:not(.rd){background:#000 var(--ld) no-repeat!important;background-size:cover!important;background-position:var(--lp)!important}#menu:not(.rd)::after{content:"Yuklanmoqda…";position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:8px;color:#fff;font:600 12px system-ui;text-shadow:0 1px 3px #000,0 0 6px #000}
+#ldg{position:fixed;inset:0;z-index:25;display:none;background:#000 no-repeat;background-size:cover}#ldg span{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:8px;color:#fff;font:600 12px system-ui;text-shadow:0 1px 3px #000,0 0 6px #000}</style></head><body>
 <div id="menu" class="o"><h1>Tungi To‘lqin</h1><div class="card">
 <input id="nick" maxlength="12" placeholder="Ismingiz">
 <div class="sg" id="gm"><button data-v="0" class="sel">🧟 Zombi</button><button data-v="1">⚔️ O‘lim jangi 5×5</button></div>
-<div id="pvpo" style="display:none"><div class="sg" id="mp"><button data-v="0" class="sel">Nuketown</button><button data-v="1">Shipment</button><button data-v="2">Hijacked</button><button data-v="4">Ombor</button><button data-v="new">Katta ombor</button><button data-v="muz">Muz mahalla</button></div>
+<div id="pvpo" style="display:none"><div class="sg" id="mp"><button data-v="0" class="sel">BuShaxar</button><button data-v="1">Kanteynr</button><button data-v="2">Kema</button><button data-v="4">Ombor</button><button data-v="new">Katta ombor</button><button data-v="muz">Muz mahalla</button></div>
 <div class="sg" id="tm"><button data-v="0" class="sel">Ko‘k jamoa</button><button data-v="1">Qizil jamoa</button></div></div>
 <div>Persanaj:</div><div class="sg" id="ch" style="flex-wrap:wrap"></div>
 <label>Botlar: <b id="nbv">0</b><input id="nb" type="range" min="0" max="9" value="0"></label>
@@ -81,7 +86,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overscroll-beha
 <div id="hurt" class="o"></div><div id="hud" class="o"></div><div id="msg" class="o"></div><div id="cross" class="o"></div>
 <div id="joy" class="o b"><div id="knob"></div></div>
 <div id="jump" class="o b">Sakrash</div><div id="duck" class="o b">O‘tirish</div><div id="cfg" class="o">Sozlamalar</div><div id="reset" class="o">Asl holat</div><div id="fire" class="o b">Otish</div><div id="rel" class="o b">O‘qlash</div><div id="buy" class="o b"></div><div id="rev" class="o b">Ko‘tarish</div>
-<div id="set" class="o pn"><h2>Sozlamalar</h2><div class="cols"><section><h3>Boshqaruv va ovoz</h3><label class="row"><span>Kamera tezligi</span><b></b><input id="sens" type="range" min="0.3" max="3" step="0.1"></label><div class="bar"><button id="close">▶ Davom etish</button><button id="home">Bosh menyu</button><button id="quit">Chiqish</button></div><button id="sndb">🔊 Ovoz sozlamalari ▾</button><div id="snd" hidden><label class="row"><span>Qurol ovozi</span><b></b><input id="v_g" type="range" min="0" max="1" step="0.05"></label><label class="row"><span>Zombi ovozi</span><b></b><input id="v_z" type="range" min="0" max="1" step="0.05"></label><label class="row"><span>Atrof ovozi</span><b></b><input id="v_a" type="range" min="0" max="1" step="0.05"></label></div><button id="editb">Tugmalar joyini o‘zgartirish</button></section><section id="wp" style="display:none"><h3>Qurol tanlash</h3><div id="wl"></div></section></div></div>
+<div id="set" class="o pn"><h2>Sozlamalar</h2><div class="cols"><section><h3>Boshqaruv va ovoz</h3><label class="row"><span>Kamera tezligi</span><b></b><input id="sens" type="range" min="0.3" max="3" step="0.1"></label><div class="bar"><button id="close">▶ Davom etish</button><button id="home">Bosh menyu</button><button id="quit">Chiqish</button></div><button id="sndb">🔊 Ovoz sozlamalari ▾</button><div id="snd" hidden><label class="row"><span>Qurol ovozi</span><b></b><input id="v_g" type="range" min="0" max="1" step="0.05"></label><label class="row"><span>Zombi ovozi</span><b></b><input id="v_z" type="range" min="0" max="1" step="0.05"></label><label class="row"><span>Atrof ovozi</span><b></b><input id="v_a" type="range" min="0" max="1" step="0.05"></label></div><button id="fsb">⛶ To‘liq ekran</button><button id="editb">Tugmalar joyini o‘zgartirish</button></section><section id="wp" style="display:none"><h3>Qurol tanlash</h3><div id="wl"></div></section></div></div>
 <div id="end" class="o pn"><h2 id="ttl"></h2><table id="tbl"></table><button id="again">Qayta boshlash</button><button id="home2">Bosh menyu</button></div><div id="swap" class="o b">Almashtirish</div><div id="chat" class="o b">Chat</div>
 <div id="aim" class="o b">Mo‘ljal</div><div id="s0" class="o slot"></div><div id="s1" class="o slot"></div><div id="wheel" class="o"></div><div id="log" class="o"></div><input id="sz" class="o" type="range" min="0.6" max="1.8" step="0.05" value="1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -114,7 +119,7 @@ const cv=el('canvas','',0,menu);cv.id='lv';
 const at=(style,cls)=>{const d=el('div','L '+(cls||''),0,menu);d.style.cssText=style;return d};
 let myId_=store('tt_uid');if(!myId_){myId_=String(100000+Math.random()*900000|0);store('tt_uid',myId_)}
 let friends=[];try{friends=JSON.parse(store('tt_fr'))||[]}catch(e){}
-let party=[],hosting=true,net=null,modeName='🧟 Zombi';const CHS={},U='ttq-u-';
+let party=[],hosting=true,net=null,modeName='Zombi';const CHS={},U='ttq-u-';
 const name=()=>$('nick').value.trim()||'O‘yinchi'+myId_.slice(-3);
 // profil
 const top_=at('left:8px;top:8px;display:flex;gap:6px');
@@ -157,12 +162,13 @@ function modes(){const s=at('','full');let tab=1,online=window.netOn!==false;
  const who=['Online','Yakka'].map((n,i)=>el('button','',n,head,()=>{online=!i;paint()}));
  el('span','',0,head);el('button','x','✕',head,()=>s.remove());s.append(body);
  function paint(){tabs.forEach((b,i)=>b.classList.toggle('on',(i==0)==!!tab));who.forEach((b,i)=>b.classList.toggle('on',(i==0)==online));body.textContent='';
-  (tab?[...$('mp').children]:[null,'z']).forEach((m,k)=>{const z=m=='z';if(z)m=null;const n=m?m.textContent:z?'Oxirgi bekat':'Tungi shahar';const c=el('button','',(m?'🗺️ ':'🧟 ')+n,body,()=>{
-   $('gm').children[tab].click();if(m)m.click();else window.useZ=z;modeName=(tab?'⚔️ ':'🧟 ')+n;try{localStorage.setItem('tt_mode',JSON.stringify([tab,n]))}catch(e){}window.netOn=online;store('tt_net',online?'1':'0');if(!online&&peer){$('lbx').click();party=[];hosting=true}else if(peer)lbSend();s.remove();draw()});
-   c.style.background=`linear-gradient(hsl(${k*67+200} 40% 65%),hsl(${k*67+200} 30% 25%))`})}
+  (tab?[...$('mp').children]:[null,'z']).forEach((m,k)=>{const z=m=='z';if(z)m=null;const n=m?m.textContent:z?'Oxirgi bekat':'Tungi shahar';const c=el('button','',n,body,()=>{
+   $('gm').children[tab].click();if(m)m.click();else window.useZ=z;modeName=n;try{localStorage.setItem('tt_mode',JSON.stringify([tab,n]))}catch(e){}window.netOn=online;store('tt_net',online?'1':'0');if(!online&&peer){$('lbx').click();party=[];hosting=true}else if(peer)lbSend();s.remove();draw()});
+   const img={BuShaxar:'bushaxar',Kanteynr:'kanteynr',Kema:'kema',Ombor:'ombor','Katta ombor':'katta','Muz mahalla':'muz','Tungi shahar':'tungi','Oxirgi bekat':'bekat'}[n];
+    c.style.background=`linear-gradient(#0000 45%,#000b),`+(img?`url(maps/${img}.jpg) center/cover`:`linear-gradient(hsl(${k*67+200} 40% 65%),hsl(${k*67+200} 30% 25%))`);c.style.color='#fff';c.style.textShadow='0 1px 4px #000'})}
  paint()}
-addEventListener('load',()=>setTimeout(()=>{try{const v=JSON.parse(localStorage.getItem('tt_mode'));if(!v)return;const[t,n]=v;$('gm').children[t].click();
- const m=t&&[...$('mp').children].find(b=>b.textContent===n);if(m)m.click();else if(!t)window.useZ=n==='Oxirgi bekat';modeName=(t?'⚔️ ':'🧟 ')+n;draw()}catch(e){}},0));
+addEventListener('load',()=>setTimeout(()=>{try{const v=JSON.parse(localStorage.getItem('tt_mode'));if(!v)return;let[t,n]=v;n={Nuketown:'BuShaxar',Shipment:'Kanteynr',Hijacked:'Kema'}[n]||n;$('gm').children[t].click();
+ const m=t&&[...$('mp').children].find(b=>b.textContent===n);if(m)m.click();else if(!t)window.useZ=n==='Oxirgi bekat';modeName=n;draw()}catch(e){}},0));
 function draw(){mb.textContent='Rejim tanlash: '+modeName;goB.textContent=hosting?'BOSHLASH':'Kutilmoqda…'}
 // inventar va sozlamalar
 const br=at('right:8px;bottom:8px;display:flex;gap:6px');
@@ -306,6 +312,7 @@ window.lobbyPose=p=>{const B=p.B,h=p.g.userData.hand;if(!B)return;
  B[5].rotation.x=Math.sin(performance.now()/650)*.014;p.g.rotation.y=Math.PI-.22};
 })();
 </script>
+<script>document.getElementById('fsb').onclick=()=>document.getElementById('full').click();</script>
 <script src="data2.js"></script>
 <script src="data3.js"></script>
 <script>
@@ -342,7 +349,7 @@ const make=(t,first)=>{const[,col,sz,vx,vy]=t,w=c.width,h=c.height,p={r:R(...sz)
   if(t==snow)g.arc(p.x,p.y,p.r,0,7);else g.ellipse(p.x,p.y,p.r,p.r*(.25+.3*Math.abs(Math.cos(p.a*1.7))),p.a,0,7);
   g.fill()})})(0)})();
 </script>
-<script src="data4.js"></script>
+<script src="data4.js?v=2"></script>
 <script>
 // Mavjud xarita ko'rinishini yaxshilash (geometriya o'zgarmaydi)
 (()=>{const R_=(a,b)=>a+Math.random()*(b-a);
@@ -489,5 +496,15 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.1,(t-last)/1000)
  for(const w of W)w.m.forEach((m,k)=>m.visible=k<w.n);
  if(isHost&&my()&&(sync+=dt)>.3){sync=0;send({t:'bq',n:W.map(w=>w.n)})}}
 requestAnimationFrame(tick)})();
-</script><script src="guns4.js?v=5"></script><script src="muz3.js?v=3"></script><script src="hands.js"></script><script src="skelet.js"></script><script src="lobby.js?v=6"></script><script src="online.js?v=1"></script><script src="fly.js?v=1"></script>
+</script><script src="guns4.js?v=5"></script><script src="muz3.js?v=4"></script><script src="hands.js"></script><script src="skelet.js"></script><script src="lobby.js?v=6"></script><script src="online.js?v=1"></script>
+<script>
+// o'yinga kirishda yuklash ekrani
+(()=>{for(const n of['zm','tdm1','tdm2','tdm3'])new Image().src='load/'+n+'.jpg';
+const d=document.body.appendChild(document.createElement('div'));d.id='ldg';d.innerHTML='<span>Yuklanmoqda…</span>';let t;
+const hide=()=>{clearTimeout(t);d.style.display='none'};
+const show=()=>{clearTimeout(t);if(d.style.display!='block'){const[u,p]=ldPick(pick_=='zm');d.style.backgroundImage=u;d.style.backgroundPosition=p;d.style.display='block'}};
+const st=start;start=function(){show();st();t=setTimeout(hide,1800)};
+addEventListener('load',()=>setTimeout(()=>{for(const id of['solo','lbgo']){const b=document.getElementById(id),f=b.onclick;if(!f)continue;
+ b.onclick=e=>{show();requestAnimationFrame(()=>setTimeout(()=>{try{f.call(b,e)}finally{if(!on)hide()}},30))}}},0))})();
+</script>
 </body></html>
