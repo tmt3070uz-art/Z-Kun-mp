@@ -55,6 +55,8 @@ Ombor|Warehouse|Склад
 Oxirgi bekat|Last stop|Последняя остановка
 Eski zavod|Old factory|Старый завод
 Muz mahalla|Ice district|Ледяной квартал
+Mahalla arena|Mahalla arena|Арена махалли
+Botqoq|Swamp|Болото
 Kema|Ship|Корабль
 Kanteynr|Containers|Контейнеры
 Ko‘k jamoa|Blue team|Синие
