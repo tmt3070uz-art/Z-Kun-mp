@@ -621,7 +621,7 @@ function loadMap(i){if(mapLoaded)return;mapLoaded=true;mapI=i;const M=PM();
  for(const o of S.children){if(o.isHemisphereLight){o.color.set(0xdcecff);o.groundColor.set(0x8a7a62);o.intensity=1}if(o.isDirectionalLight){o.color.set(0xfff2d8);o.intensity=.8}if(o.isPointLight)o.visible=false}}
 // --- ismlar va jangchilar ---
 function label(p,name,team){const k=name+team+MODE;if(p.lk==k)return;p.lk=k;if(p.tag)p.g.remove(p.tag);
- const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px system-ui';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#000';g.strokeText(name,128,44);g.fillStyle=MODE=='tdm'?(team?'#ff8a7a':'#7cc4ff'):'#9dff8a';g.fillText(name,128,44);
+ const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 34px system-ui';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#000';g.strokeText(name,128,44);g.fillStyle=MODE=='tdm'?(team==2?'#7dff8a':team?'#ff8a7a':'#7cc4ff'):'#9dff8a';g.fillText(name,128,44);
  p.tag=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));p.tag.position.y=2.25;p.tag.scale.set(1.3,.33,1);p.tag.raycast=()=>{};p.g.add(p.tag)}
 const hb=new T.MeshBasicMaterial({visible:false});
 function fighter(id,p){if(p.hb)return;p.hb=[[new T.BoxGeometry(.6,1.5,.4),.78,0],[new T.SphereGeometry(.22,8,6),1.74,1]].map(([g,y,head])=>{const m=new T.Mesh(g,hb);m.position.y=y;m.userData={pid:id,head};p.g.add(m);return m});
@@ -630,7 +630,7 @@ let GLOW;
 function glowTex(){if(GLOW)return GLOW;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);
  q.addColorStop(0,'#fff');q.addColorStop(.25,'#fffc');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(0,0,64,64);return GLOW=new T.CanvasTexture(c)}
 function band(p,team){const host=p.sk||p.g;
- if(p.band!=team||p.bandP!=host){if(p.lamps)p.lamps.forEach(m=>m.parent&&m.parent.remove(m));p.band=team;p.bandP=host;const col=team?0xff2a1a:0x1e8cff,mt={color:col,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2};
+ if(p.band!=team||p.bandP!=host){if(p.lamps)p.lamps.forEach(m=>m.parent&&m.parent.remove(m));p.band=team;p.bandP=host;const col=team==2?0x2ecc40:team?0xff2a1a:0x1e8cff,mt={color:col,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2};
   if(p.sk){const src=p.sk.geometry,v=src.attributes.position,nm=src.attributes.normal,ix=src.index.array,top=[0,0];
    const side=i=>v.getX(i)<0?0:1,inX=i=>{const a=Math.abs(v.getX(i));return a>.17&&a<.31};
    for(let i=0;i<v.count;i++){const y=v.getY(i);if(inX(i)&&y<1.66&&y>top[side(i)])top[side(i)]=y}

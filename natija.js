@@ -19,14 +19,15 @@ let cur=null,ended=false,timer=0,votes=new Set(),n0=0;
 function draw(){if(!ended)return;requestAnimationFrame(draw);if(gl&&cur.readyState>1){gl.texImage2D(3553,0,6408,6408,5121,cur);gl.drawArrays(5,0,4)}}
 const pub=()=>!!peer&&!me.code;
 function show(sc){if(ended)return;ended=true;firing=false;votes.clear();n0=conns.length;
- const t=myTeam,col=['#4d9bff','#ff5a4d'];d.querySelectorAll('.sc b').forEach((b,i)=>{const k=i?1-t:t;b.textContent=sc[k];b.style.color=col[k]});
+ const t=myTeam,col=['#4d9bff','#ff5a4d','#4caf50'];d.querySelector('.sc').innerHTML=[t,...sc.map((_,i)=>i).filter(i=>i!==t)].map(k=>`<b style="color:${col[k]}">${sc[k]}</b>`).join('<i>:</i>');
  bm.className=ba.className='';d.style.display='flex';
- cur=vid[sc[t]>sc[1-t]?0:1];if(gl){gl.clearColor(0,0,0,0);gl.clear(16384)}cur.currentTime=0;cur.muted=false;cur.play().catch(()=>{cur.muted=true;cur.play().catch(()=>{})});draw();
+ cur=vid[sc[t]>=Math.max(...sc)?0:1];if(gl){gl.clearColor(0,0,0,0);gl.clear(16384)}cur.currentTime=0;cur.muted=false;cur.play().catch(()=>{cur.muted=true;cur.play().catch(()=>{})});draw();
  clearTimeout(timer);
  // yakka/umumiy: 10 s; do'stlar xonasi: xost hal qiladi, mijozda zaxira taymer
  timer=setTimeout(()=>decide('m'),pub()||isHost?10000:13000);
  if(pub()){if(isHost){const p=peer;setTimeout(()=>p.destroy(),1500)}else{const c=hostC;hostC=null;setTimeout(()=>c&&c.close(),300)}}}
-function again(){ended=false;clearTimeout(timer);cur.pause();d.style.display='none';score=[0,0];endT=0;deadT=0;me.k=me.dn=0;
+const sc0=()=>score.map(()=>0);
+function again(){ended=false;clearTimeout(timer);cur.pause();d.style.display='none';score=sc0();endT=0;deadT=0;me.k=me.dn=0;
  for(const p of Object.values(P)){p.k=p.dn=0;if(p.bot){p.hp=100;p.dead=undefined;p.path=[];Object.assign(p,spawnAt(p.team))}}loadout()}
 function decide(v){clearTimeout(timer);if(!pub()&&isHost)conns.forEach(c=>c.send({t:'res',v}));
  if(v=='a')again();else setTimeout(()=>location.reload(),400)}
