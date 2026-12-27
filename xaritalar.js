@@ -40,6 +40,8 @@ function lambert(m){
  const n=new T.MeshLambertMaterial(o);n.name=m.name;cache.set(m,n);return n}
 
 function addVisuals(buf,onDone){
+ // o‘yinda `const self=mate()` bor: u window.self ni yopib qo‘yadi, GLTFLoader esa self.URL dan foydalanadi
+ try{if(typeof self!='undefined'&&self&&!self.URL){self.URL=window.URL;self.webkitURL=window.webkitURL}}catch(e){}
  const fail=e=>{if(onDone)onDone();alert('Xarita yuklanmadi: '+(e&&e.message||e))};
  new T.GLTFLoader().parse(buf,'',gl=>{
   const root=gl.scene,inst=readInst(buf);
