@@ -41,6 +41,16 @@ window.joinFriend=j=>{if(on)return;const nk=$('nick');if(!nk.value.trim())nk.val
  pick_=j.mode;if(j.code)window.FR.join({room:j.code,mode:j.mode,modeName:j.mn});else if(window.joinPub)window.joinPub(j.pid)};
 // ---- Raygun faqat zombi rejimida ----
 if(myGun==9)myGun=4;const rb=$('wl').children[9];if(rb)rb.style.display='none';
+// ---- botlar: faqat oldidagi 120° ni ko'radi, harakatdagiga kam tegadi ----
+window.inView=(p,q)=>{const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;return(-Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)/d>.5};
+window.moveFactor=q=>(q===me&&jy0)?.15:(q.spd||0)>1?.25:1;
+// ---- tezlik va boshqalarning qadam tovushi (1 m da baland, 5 m gacha) ----
+const speed=(q,x,z,dt)=>{const d=q.lx===undefined?0:Math.hypot(x-q.lx,z-q.lz);q.lx=x;q.lz=z;if(d>2)return 0;q.spd=(q.spd||0)*.85+(d/dt)*.15;return d};
+const stp=step;step=function(dt){stp(dt);if(!on||!(dt>0))return;speed(me,me.x,me.z,dt);
+ for(const p of Object.values(P)){const g=p.g.position,d=speed(p,g.x,g.z,dt);
+  if(!(p.hp>0)||(p.spd||0)<1){p.walked=1;continue}
+  p.walked=(p.walked||0)+d;if(p.walked<1.5)continue;p.walked=0;
+  const r=Math.hypot(g.x-me.x,g.z-me.z);if(r<=5&&Math.abs(g.y-(me.y||0))<3)play('st'+(Math.random()*4|0),r<=1?1.6:1.6-(r-1)*.3)}};
 // ---- lobbi chati ----
 const F=window.FR,KEY='tt_msgs';let log={},cur=null;try{log=JSON.parse(get(KEY))||{}}catch(e){}
 css(`#cht{position:fixed;inset:0;z-index:55;background:#000d;color:#fff;display:none;grid-template-columns:minmax(90px,17%) 1fr minmax(170px,31%);grid-template-rows:minmax(0,1fr) 42px;grid-template-areas:"fr ms qk" "fr in qk";gap:8px;padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));font:600 15px system-ui}

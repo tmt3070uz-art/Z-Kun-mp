@@ -35,13 +35,18 @@ const bs=botStep;botStep=function(dt){if(!here())return bs(dt);
   if(!p.go||Math.hypot(p.go.x-p.x,p.go.z-p.z)<.6){p.go=pick(p.team);p.wait=2+Math.random()*5}
   if((p.wait-=dt)<0){const dx=p.go.x-p.x,dz=p.go.z-p.z,l=Math.hypot(dx,dz),x=p.x+dx/l*dt*1.8,z=p.z+dz/l*dt*1.8,k=key(x,z);
    if(hm(x,z)!==null&&!tall(x,z,0)){p.x=x;p.z=z;p.yaw=Math.atan2(-dx,-dz)}else p.go=null}
-  p.cd=(p.cd??2)-dt;if(p.cd>0)continue;p.cd=1;
-  const en=all.filter(a=>a[2]!==p.team&&a[1].hp>0&&(a[1]!==me||(me.y||0)>-2));if(!en.length)continue;
-  const[tid,t]=en[Math.random()*en.length|0],from=new T.Vector3(p.x,1.55,p.z),dir=new T.Vector3(t.x,1.2,t.z).sub(from),len=dir.length();
-  ray.set(from,dir.normalize());ray.far=len-.5;if(ray.intersectObjects(meshes).length)continue;
-  p.yaw=Math.atan2(p.x-t.x,p.z-t.z);p.cd=3+Math.random()*3;const k='g'+GS[p.gun];
+  p.cd=(p.cd??2)-dt;
+  // turganda dushman binolari tomonga qarab, asta atrofni kuzatadi
+  if(p.wait>0&&!p.tid){const o=D.free[(p.team+(p.wait%4<2?1:2))%3][0],want=Math.atan2(p.x-o[0],p.z-o[1]),df=Math.atan2(Math.sin(want-p.yaw),Math.cos(want-p.yaw));p.yaw+=df*Math.min(1,dt*1.5)}
+  if((p.look=(p.look||0)-dt)<0){p.look=.3;
+   const from=new T.Vector3(p.x,1.55,p.z),sees=t=>{if(!window.inView(p,t))return false;const dir=new T.Vector3(t.x,1.2,t.z).sub(from),len=dir.length();ray.set(from,dir.normalize());ray.far=len-.5;return!ray.intersectObjects(meshes).length};
+   const en=all.filter(a=>a[2]!==p.team&&a[1].hp>0&&(a[1]!==me||(me.y||0)>-2)),kept=en.find(a=>a[0]===p.tid);
+   if(!(kept&&sees(kept[1]))){const c=en[Math.random()*en.length|0];p.tid=c&&sees(c[1])?c[0]:null;p.aim=0}}
+  const e=p.tid&&all.find(a=>a[0]===p.tid);if(!e||!(e[1].hp>0)){p.tid=null;continue}
+  const t=e[1];p.yaw=Math.atan2(p.x-t.x,p.z-t.z);p.aim+=dt;if(p.aim<1.6||p.cd>0)continue;
+  p.cd=3+Math.random()*3;p.aim=.6;const k='g'+GS[p.gun];
   sendShot({t:'sh',k,x:p.x,z:p.z});play(k,Math.min(.5,8/(Math.hypot(p.x-me.x,p.z-me.z)+8)));
-  if(Math.random()<.3)hurt(tid,100,bid)}};
+  if(Math.random()<.35*window.moveFactor(t))hurt(e[0],100,bid)}};
 // ---- 3 jamoa: har birida 5 kishi ----
 function teams(){conns.forEach((c,i)=>{const t=(i+1)%3,p=P[c.peer];if(p)p.team=t;if(c.open&&!told.has(c)){told.add(c);c.send({t:'tm',team:t})}});
  for(let t=0;t<3;t++){const humans=(myTeam===t)+conns.filter((c,i)=>(i+1)%3===t).length;
