@@ -27,14 +27,10 @@ const lm=loadMap;loadMap=function(i){if(mapLoaded)return;const keep=[...shops];l
 const sp=spawnPoint;spawnPoint=function(p){if(!mapLoaded||!PM().omb)return sp(p);
  for(let i=0;i<40;i++){const[x,z]=O.free[Math.random()*O.free.length|0];if(Math.hypot(x-p.x,z-p.z)>10)return{x,z}}
  const[x,z]=O.free[0];return{x,z}};
-let old=get('tt_zmap')=='old';
+const old=false;
 const st=start;start=function(){if(isHost&&pick_=='zm'&&!old){MODE='zm';loadMap(id)}st();
  // yakka o'yin ham xona ochadi, do'st qo'shila olishi uchun
  if(isHost&&!peer&&window.netOn!==false&&window.Peer){lbStarted=true;conns=[];hostRoom(0)}};
-const sec=mkEl('section',document.querySelector('#set .cols'));mkEl('h3',sec,'Zombi xaritasi');
-const mb=mkEl('button',sec,'',()=>{old=!old;put('tt_zmap',old?'old':'new');paint()});
-const paint=()=>mb.textContent=old?'Oxirgi bekat':'Omborxona';paint();
-mkEl('small',sec,'Omborxona modeli: Arsen Ismailov, CC BY 4.0 (Sketchfab), soddalashtirilgan');
 // ---- ikki bir xil qurol ----
 give=function(i){store();const o=1-me.cur,c=inv[o]?me.cur:o;inv[c]={id:i,mag:G[i][3],res:G[i][4]};equip(c)};
 // ---- do'stning sirpanishi ----

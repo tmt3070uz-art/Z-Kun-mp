@@ -11,7 +11,7 @@ const vid=['galaba.mp4','maglubiyat.mp4'].map(s=>{const v=document.createElement
 addEventListener('pointerdown',()=>vid.forEach(v=>{v.muted=true;v.play().then(()=>{if(v!==cur){v.pause();v.currentTime=0}v.muted=false}).catch(()=>{})}),{once:true,capture:true});
 const gl=cv.getContext('webgl');
 if(gl){const p=gl.createProgram();[[35633,'attribute vec2 a;varying vec2 u;void main(){u=vec2(a.x+1.,1.-a.y)*.5;gl_Position=vec4(a,0,1);}'],
- [35632,'precision mediump float;varying vec2 u;uniform sampler2D s;void main(){vec3 c=texture2D(s,u).rgb;float m=max(c.r,c.b),k=c.g-m,al=1.-smoothstep(.1,.55,k);c.g=min(c.g,m);gl_FragColor=vec4(c*al,al);}']]
+ [35632,'precision mediump float;varying vec2 u;uniform sampler2D s;void main(){vec3 c=texture2D(s,u).rgb;float m=max(c.r,c.b),k=c.g-m,al=1.-smoothstep(.1,.55,k);c.g=min(c.g,m);if(u.x<.015||u.x>.985||u.y<.015||u.y>.985)al=0.;al*=step(.06,al);gl_FragColor=vec4(c*al,al);}']]
  .forEach(([t,src])=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(p,s)});gl.linkProgram(p);gl.useProgram(p);
  gl.bindBuffer(34962,gl.createBuffer());gl.bufferData(34962,new Float32Array([-1,-1,1,-1,-1,1,1,1]),35044);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,5126,false,0,0);
  gl.bindTexture(3553,gl.createTexture());for(const[k,v]of[[10242,33071],[10243,33071],[10241,9729]])gl.texParameteri(3553,k,v)}

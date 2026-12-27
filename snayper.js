@@ -5,7 +5,13 @@ const id=PMAPS.push({n:'Snayper',r:[-80,80,-80,80],runs:[],m:[],a:D.free[0][0],b
 const here=()=>mapLoaded&&PM().n=='Snayper',bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 const key=(x,z)=>Math.floor(x*2)+','+Math.floor(z*2),cells=r=>{const s=new Set();for(const[a,b,z]of r)for(let x=a;x<b;x+=.5)s.add(key(x+.1,z+.1));return s};
 const roof=cells(D.roof),ob=cells(D.ob),C0=[0,1].map(k=>D.free.reduce((a,f)=>a+f[0][k],0)/3);
-let fall=null,vy=0,acc=0,told=new Set(),ray=null;const meshes=[];
+const HM=Uint8Array.from(atob(D.hm),c=>c.charCodeAt(0));
+const hm=(x,z)=>{const i=Math.floor((x+80)*5),j=Math.floor((z+80)*5),v=i<0||j<0||i>=800||j>=800?0:HM[j*800+i];return v?(v-1)/100:null};
+const tall=(x,z,y)=>[[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3],[.21,.21],[-.21,.21],[.21,-.21],[-.21,-.21]].some(([a,b])=>hm(x+a,z+b)>y+.35);
+const bl=blocked;blocked=(x,z,y)=>here()?tall(x,z,y):bl(x,z,y);
+// poydevor: tom ustida yuza, tashqarida yer
+const fa=floorAt;floorAt=(x,z,y)=>{if(!here())return fa(x,z,y);let g=null;for(const[a,b]of[[0,0],[.15,0],[-.15,0],[0,.15],[0,-.15]]){const h=hm(x+a,z+b);if(h!==null)g=Math.max(g??0,h<=y+.4?h:0)}return g??-D.ground};
+let acc=0,told=new Set(),ray=null;const meshes=[];
 const lm=loadMap;loadMap=function(i){if(mapLoaded)return;lm(i);if(i!==id)return;
  walls[0].visible=false;ray=new T.Raycaster();
  for(const d of D.m){const g=new T.BufferGeometry();
@@ -14,16 +20,13 @@ const lm=loadMap;loadMap=function(i){if(mapLoaded)return;lm(i);if(i!==id)return;
   const mat=new T.MeshLambertMaterial({color:new T.Color(...d.c),side:2,transparent:d.o<1,opacity:d.o,alphaTest:.3*(d.o>=1)});
   if(d.t){const im=new Image(),t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;im.onload=()=>t.needsUpdate=true;im.src=d.t;mat.map=t}
   const m=new T.Mesh(g,mat);S.add(m);m.updateMatrixWorld(true);walls.push(m);meshes.push(m)}
- for(const[a,b,z]of D.ob){const s=[a,b,z,z+.5];solids.push(s);
-  for(let x=Math.floor(a/10);x<=Math.floor(b/10);x++)for(let q=Math.floor(z/10);q<=Math.floor((z+.5)/10);q++)(hash[x+','+q]||(hash[x+','+q]=[])).push(s)}
  // yer va 1-qavatgacha quyuq tuman
  const plane=(y,c,o)=>{const m=new T.Mesh(new T.PlaneGeometry(600,600),new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o==1,side:2,fog:o==1}));m.rotation.x=-Math.PI/2;m.position.y=y;S.add(m)};
  plane(-D.ground,0x3a3f42,1);for(let k=1;k<=10;k++)plane(-D.ground+k*.55,0xaeb8bd,.28)};
 const pick=t=>{const f=D.free[t||0],p=f[Math.random()*f.length|0];return{x:p[0],z:p[1],y:0}};
 const sa=spawnAt;spawnAt=t=>here()?pick(t):sa(t);
 const sniper=()=>myGun>=10?myGun:10;
-const lo=loadout;loadout=function(){lo();if(!here())return;const g=sniper();inv=[0,1].map(()=>({id:g,mag:G[g][3],res:G[g][4]}));equip(0);fall=null;me.y=0;me.yaw=Math.atan2(me.x-C0[0],me.z-C0[1]);
- [...$('wl').children].forEach((b,i)=>b.style.display=i<10?'none':'')};
+const lo=loadout;loadout=function(){lo();if(!here())return;const g=sniper();inv=[0,1].map(()=>({id:g,mag:G[g][3],res:G[g][4]}));equip(0);me.y=0;me.fv=0;jy0=0;me.yaw=Math.atan2(me.x-C0[0],me.z-C0[1]);};
 // ---- botlar ----
 const bs=botStep;botStep=function(dt){if(!here())return bs(dt);
  const all=[[myId(),me,myTeam],...Object.entries(P).map(([i,p])=>[i,p,p.team|0])];
@@ -31,9 +34,9 @@ const bs=botStep;botStep=function(dt){if(!here())return bs(dt);
   if(p.hp<=0){p.dead=(p.dead??5)-dt;if(p.dead<=0){p.dead=undefined;p.hp=100;Object.assign(p,pick(p.team))}continue}
   if(!p.go||Math.hypot(p.go.x-p.x,p.go.z-p.z)<.6){p.go=pick(p.team);p.wait=2+Math.random()*5}
   if((p.wait-=dt)<0){const dx=p.go.x-p.x,dz=p.go.z-p.z,l=Math.hypot(dx,dz),x=p.x+dx/l*dt*1.8,z=p.z+dz/l*dt*1.8,k=key(x,z);
-   if(roof.has(k)&&!ob.has(k)){p.x=x;p.z=z;p.yaw=Math.atan2(-dx,-dz)}else p.go=null}
+   if(hm(x,z)!==null&&!tall(x,z,0)){p.x=x;p.z=z;p.yaw=Math.atan2(-dx,-dz)}else p.go=null}
   p.cd=(p.cd??2)-dt;if(p.cd>0)continue;p.cd=1;
-  const en=all.filter(a=>a[2]!==p.team&&a[1].hp>0&&(a[1]!==me||!fall));if(!en.length)continue;
+  const en=all.filter(a=>a[2]!==p.team&&a[1].hp>0&&(a[1]!==me||(me.y||0)>-2));if(!en.length)continue;
   const[tid,t]=en[Math.random()*en.length|0],from=new T.Vector3(p.x,1.55,p.z),dir=new T.Vector3(t.x,1.2,t.z).sub(from),len=dir.length();
   ray.set(from,dir.normalize());ray.far=len-.5;if(ray.intersectObjects(meshes).length)continue;
   p.yaw=Math.atan2(p.x-t.x,p.z-t.z);p.cd=3+Math.random()*3;const k='g'+GS[p.gun];
@@ -50,12 +53,12 @@ const cd=onClientData;onClientData=function(d){if(d.t=='tm'){myTeam=d.team;loado
 const st=step;step=function(dt){if(!on||!here())return st(dt);
  if(score.length<3){score=[0,0,0];if(isHost){myTeam=0;teams()}loadout()}
  if(isHost&&(acc+=dt)>1){acc=0;teams()}
- if(fall!==null)me.y=fall;
  st(dt);
  const fog=0xaeb8bd;S.background=new T.Color(fog);S.fog=new T.Fog(fog,55,200);if(C.far!==500){C.far=500;C.updateProjectionMatrix()}
- if(me.hp>0&&fall===null&&!roof.has(key(me.x,me.z))&&jy0<.2){fall=me.y||0;vy=0}
- if(fall!==null){if(me.hp>0){vy+=18*dt;fall-=vy*dt;if(fall<=-D.ground){fall=-D.ground;me.hp=0;me.dn++;firing=false;deadT=4}}me.y=fall}
- else me.y=0};
+ // faqat yerga tekkanda o'ladi
+ if(me.hp>0&&(me.y||0)+jy0<=-D.ground+.25){me.hp=0;me.dn++;firing=false;deadT=4;jy0=0;me.y=-D.ground}};
+// Sozlamalardagi qurollar ro'yxati
+setInterval(()=>{for(const b of $('wl').children){const n=(window.uz?uz(b):b.textContent).trim();b.style.display=(here()?n=='M24'||n=='Koshka':n!='Raygun'||MODE=='zm')?'':'none'}},500);
 const hu=hudT;hudT=()=>here()?score.map((s,i)=>`<span style="color:${COL[i]}">${NM[i]} ${s}</span>`).join(' : ')+`<br>Jon ${Math.ceil(me.hp)}<br>K/O‘ ${me.k}/${me.dn}${me.code?'<br>Kod: '+me.code:''}`:hu();
 // ---- xarita tanlash ----
 const mp=$('mp'),btn=mp.appendChild(document.createElement('button'));btn.dataset.v='snp';btn.textContent='Snayper';
