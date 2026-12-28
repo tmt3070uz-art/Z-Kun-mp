@@ -499,7 +499,7 @@ function step(dt){
   me.cd-=dt;me.hit+=dt;
   if(me.rl>0){me.rl-=dt;if(me.rl<=0){const n=Math.min(G[me.gun][3]-me.mag,me.res);me.mag+=n;me.res-=n}}
   if(firing)shoot();
-  const bite=Object.values(Z).filter(z=>Math.hypot(z.x-me.x,z.z-me.z)<1.3&&Math.abs(H(z.x,z.z)-H(me.x,me.z))<1.5).length;
+  const bite=Object.values(Z).filter(z=>Math.hypot(z.x-me.x,z.z-me.z)<1.3&&(PM().climb?Math.abs(z.g.position.y-(me.y||0))<1.2:Math.abs(H(z.x,z.z)-H(me.x,me.z))<1.5)).length;
   if(bite){me.hp-=Math.min(bite,3)*28*dt;me.hit=0;if(me.hp<=0){me.hp=0;me.dn++;firing=false}}
   else if(me.hit>4)me.hp=Math.min(me.max,me.hp+35*dt);
  }
@@ -514,7 +514,7 @@ function step(dt){
 }
 function loop(t){requestAnimationFrame(loop);
  const dt=Math.min(.05,(t-last)/1000)||0;last=t;step(dt);
- if(!isHost)for(const e of Object.values(Z)){glide(e,e.g,dt);e.g.position.y=H(e.g.position.x,e.g.position.z)}
+ if(!isHost)for(const e of Object.values(Z)){glide(e,e.g,dt);e.g.position.y=PM().climb?floorAt(e.g.position.x,e.g.position.z,e.g.position.y):H(e.g.position.x,e.g.position.z)}
  for(const p of Object.values(P)){glide(p,p.g,dt);p.g.position.y=p.y||0;const d=p.hp<=0;p.g.children[0].rotation.x=d?-Math.PI/2:0;p.g.children[0].position.y=d?.3:0}
  const walk=on&&me.hp>0&&!jy0&&Math.hypot(jx,jy)>.1;if(walk){const n=Math.floor(bob/Math.PI);bob+=dt*(duck?7:11);if(slide<=0&&Math.floor(bob/Math.PI)!=n)play('st'+(Math.random()*4|0),duck?.3:.7)}if(on)sounds(dt);
  const w=walk?Math.sin(bob):0,k=me.rl>0?Math.sin(Math.PI*(1-me.rl/G[me.gun][6])):0;
