@@ -96,7 +96,7 @@ window.ldPick=zm=>{const n=zm?'zm':'tdm'+(1+Math.random()*3|0);return['url('+IMG
 <script src="map1.js"></script>
 <script src="map2.js"></script>
 <script src="fighters.js"></script>
-<script src="data1.js?v=93"></script><script>
+<script src="data1.js?v=94"></script><script>
 (()=>{
 const css=`#menu{display:flex;padding:0;overflow:hidden;background:linear-gradient(#8d6f9d,#e3b3bd 45%,#eee3ee 58%,#4a3d55);touch-action:manipulation}
 #lv{position:absolute;inset:0;width:100%;height:100%}
@@ -396,7 +396,7 @@ const zm=make('Oxirgi bekat',[[-30,-60],[14,-64],[44,-38],[34,-8],[52,24],[30,58
  for(const[x,z]of[[34,2],[34,10]])B(x,0,z,9,2.8,3,'#7a4a36','metal',1);
  for(const x of[-17,-11])for(const z of[36,42])B(x,0,z,.4,7,.4,'#3b3f42','metal',1);B(-14,7,39,8,3,8,'#6e3b30','metal');
 for(const[x,z]of[[-4,-50],[2,-18],[-14,10],[24,26]])M('aband0',x,z,1,0,2);
- for(const[x,z]of[[-40,-28],[36,-14],[42,28],[-42,26],[8,52],[-22,-48],[-18,46],[20,-48]])M('tree',x,z,.8,0,2)},{a:[0,-6],b:[0,-6],zm:true,climb:true});
+ for(const[x,z]of[[-40,-28],[36,-14],[42,28],[-42,26],[8,52],[-22,-48],[-18,46],[20,-48]])M('tree',x,z,.8,0,2)},{a:[0,-6],b:[0,-6],zm:true,climb:true,win:1});
 // ulash
 const lmZ=loadMap;loadMap=function(i){if(mapLoaded)return;const keep=[...shops];lmZ(i);const M=PMAPS[i];if(!M||!M.zm)return;
  [[-6,-40],[14,-12],[-20,22],[10,30],[-28,-30],[30,30],[-30,32],[22,-24]].forEach(([x,z],n)=>{const s=keep[n];if(!s)return;s.ox??=s.x;s.oz??=s.z;s.x=x;s.z=z;s.g.position.set(x,0,z);s.g.visible=true;s.beam.position.x=x-s.ox;s.beam.position.z=z-s.oz;s.beam.visible=true;shops.push(s)});
@@ -420,8 +420,8 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000
 requestAnimationFrame(tick)})();
 </script><script>
 (()=>{const W=[[-2,-54,0,1],[40,22,-1,0],[12,42,0,-1],[-42,22,1,0]].map(([x,z,dx,dz])=>({x,z,dx,dz,n:6,t:0,who:null,m:[]}));
-const HS=[[-28,-30],[22,-24]],my=()=>on&&MODE=='zm'&&mapLoaded&&PM().climb;
-const lm=loadMap;loadMap=function(i){if(mapLoaded)return;lm(i);if(!PM().climb)return;PH.min=0;phBuild(PM());
+const HS=[[-28,-30],[22,-24]],my=()=>on&&MODE=='zm'&&mapLoaded&&PM().win;
+const lm=loadMap;loadMap=function(i){if(mapLoaded)return;lm(i);if(!PM().win)return;PH.min=0;phBuild(PM());
  for(const w of W)for(let k=0;k<6;k++){const m=new T.Mesh(new T.BoxGeometry(w.dx?.1:1.6,.17,w.dx?1.6:.1),new T.MeshLambertMaterial({color:0x9a7448}));m.position.set(w.x+w.dx*.2,.95+k*.3,w.z+w.dz*.2);m.rotation[w.dx?'x':'z']=(k%2?1:-1)*.07;S.add(m);w.m.push(m)}};
 // 4 darvoza, 2% yer tagidan
 const sp=spawnPoint;spawnPoint=function(p){if(!my())return sp(p);if(Math.random()<.02){const s=sp(p);return s&&{...s,rise:true}}const i=Math.random()*4|0,w=W[i];return{x:w.x-w.dx*2,z:w.z-w.dz*2,pen:i}};
@@ -506,5 +506,5 @@ addEventListener('load',()=>setTimeout(()=>{for(const id of['solo','lbgo']){cons
 <script src="snayper.js?v=3"></script>
 <script src="til.js?v=4"></script>
 <script src="xaritalar_data.js?v=1"></script>
-<script src="xaritalar.js?v=3"></script><script src="dropX.js?v=1"></script>
+<script src="col.js?v=1"></script><script src="xaritalar.js?v=4"></script><script src="dropX.js?v=1"></script><script src="xarita2.js?v=1"></script>
 </body></html>

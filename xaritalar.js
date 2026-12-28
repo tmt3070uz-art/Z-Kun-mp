@@ -5,7 +5,7 @@
 // To‘qnashuv, tug‘ilish va do‘kon nuqtalari xaritalar_data.js da (XD).
 (()=>{
 const X=window.XD;if(!X||typeof PMAPS=='undefined')return;
-const here=id=>mapLoaded&&PM()===PMAPS[id];
+window.VIS=(f,v)=>visuals(f,v);const here=id=>mapLoaded&&PM()===PMAPS[id];
 
 // ---- to‘qnashuv: har bir qutidan tepa (pol) va 4 yon devor uchburchaklari (Int16, sm) ----
 function boxTris(boxes){
@@ -20,7 +20,7 @@ function boxTris(boxes){
  return btoa(s)}
 
 const mahId=PMAPS.push({n:'Mahalla arena',r:X.mah.r,runs:[],a:X.mah.a,b:X.mah.b,m:[],col:[{p:boxTris(X.mah.boxes)}],climb:1})-1;
-const botId=PMAPS.push({n:'Botqoq',r:X.bot.r,runs:[],a:X.bot.start,b:X.bot.start,m:[],col:[{p:boxTris(X.bot.boxes)}],zm:true,climb:true})-1;
+const botId=PMAPS.push({n:'Botqoq',r:COL.br,runs:[],a:X.bot.start,b:X.bot.start,m:[],col:[{p:COL.bot}],zm:true,climb:true})-1;
 
 // ---- GLB ni yuklash ----
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>{s.remove();ok()};s.onerror=()=>no(new Error(src+' topilmadi'));document.head.appendChild(s)});
@@ -78,7 +78,7 @@ loadMap=function(i){
  const zm=i===botId,D=zm?X.bot:X.mah;
  // o‘q va ko‘rish uchun ko‘rinmas devorlar (tekis qutilar)
  const col=new T.Group(),geo=new T.BoxGeometry(1,1,1),mat=new T.MeshBasicMaterial({side:2});
- for(const[x0,y0,z0,x1,y1,z1]of D.boxes){const m=new T.Mesh(geo,mat);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.scale.set(x1-x0,y1-y0,z1-z0);m.visible=false;col.add(m);walls.push(m)}
+ for(const[x0,y0,z0,x1,y1,z1]of zm?[]:D.boxes){const m=new T.Mesh(geo,mat);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.scale.set(x1-x0,y1-y0,z1-z0);m.visible=false;col.add(m);walls.push(m)}
  S.add(col);col.updateMatrixWorld(true);col.traverse(o=>{o.matrixAutoUpdate=false});
  if(zm){
   // botqoq: tuman va xira yorug‘lik
