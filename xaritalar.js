@@ -63,7 +63,7 @@ function note(text){const d=document.createElement('div');d.textContent=text;
  document.body.appendChild(d);return d}
 async function visuals(file,varName){
  const n=note('Yuklanmoqda…');
- try{if(!window[varName])await loadScript(file+'?v=1');
+ try{if(!window[varName])await loadScript(file+'?v=2');
   const buf=await gunzip(window[varName]);try{delete window[varName]}catch(e){window[varName]=null}
   addVisuals(buf,()=>n.remove())}
  catch(e){n.remove();alert('Xarita yuklanmadi: '+e.message)}}
