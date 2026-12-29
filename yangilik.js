@@ -26,14 +26,19 @@ const sa=spawnAt;spawnAt=t=>{if(!mapLoaded||mapI!==yId)return sa(t);const bx=t?4
  for(let i=0;i<80;i++){const x=bx+(Math.random()-.5)*5,z=(Math.random()-.5)*7,y=floorAt(x,z,.6);if(!blocked(x,z,y))return{x,z,y}}return{x:bx,z:0,y:0}};
 
 // ---- Botqoq: yo'l to'ri ----
-const bot=PMAPS.findIndex(m=>m.n=='Botqoq'),STEP=.5,DIR=[[1,0],[-1,0],[0,1],[0,-1]];
+// xarita sozlamalari; boshqa fayllar o'z xaritasini ZNAV ga qo'shadi
+window.ZNAV={Botqoq:{start:XD.bot.start,seeds:COL.yellow.map(([x,y,z])=>[x,y,z]),
+ win:[[10.8,1.05,-13.97,1.8,1.4,1,0],[10.8,4.7,-15.99,1.95,1.35,1,0],[-5.62,1.05,-20.4,1.8,1.4,0,1],[8.15,4.7,-20.4,1.65,1.35,0,1],[-12,4.7,-15.99,2.05,1.35,1,0],[-3.7,1.05,1.6,1.95,1.4,0,1],[-12.86,4.64,-8.4,1.15,1.45,0,1]],
+ doors:[[0.25,0.1,-12.31,2.85,1.0,0.0,0],[0.25,0.1,-6.53,1.9,1.0,0.0,0],[3.16,0.1,-8.75,2.45,-0.0,1.0,0],[-5.54,3.75,-8.75,3.95,-0.0,1.0,0],[10.95,0.1,-19.29,1.75,1.0,0.0,0],[-12.05,0.1,-18.14,1.95,1.0,0.0,0],[-9.87,0.1,1.75,2.0,-0.0,1.0,0],[-5.7,3.75,1.75,2.75,-0.0,1.0,0],[5.85,0.1,-17.35,2.35,-0.0,1.0,0],[-23.6,0.1,32.47,2.35,-0.71,0.71,0],[-38.88,0.1,-33.97,2.4,0.36,0.93,0],[39.94,0.1,-37.92,1.35,-0.59,0.81,0],[38.62,0.1,-38.87,1.3,-0.59,0.81,0],[26.37,0.1,32.96,2.75,0.74,0.67,0],[6.65,0.1,-51.45,3.35,-0.0,1.0,0],[9.38,0.1,-14.85,2.5,-0.0,1.0,0],[-42.52,0.1,-44.05,3.3,-0.0,1.0,0],[42.08,0.1,-43.65,1.6,-0.59,0.81,0],[11.15,0.1,-2.75,3.3,1.0,0.0,0],[1.85,0.1,3.0,1.7,-1.0,0.0,1],[17.1,0.1,-14.75,1.7,-1.0,0.0,1],[-17.54,0.1,30.37,1.7,-0.77,0.64,1],[4.1,0.1,-18.75,1.7,-1.0,0.0,1]],
+ deck:[[[-3.92,3.72,-42.1],[-2.52,3.72,-40.97],[-2.49,3.72,-40.12],[-2.5,3.72,-38.7],[-4.2,3.7,-37.92],[-4.2,3.64,-36.89],[-4.2,3.58,-35.87],[-4.2,3.53,-34.78],[-4.2,3.5,-33.76],[-4.2,3.47,-32.74],[-4.2,3.45,-31.71],[-4.2,3.44,-30.69],[-4.2,3.44,-29.67],[-4.26,3.45,-28.72],[-4.21,3.47,-27.79],[-4.2,3.51,-26.77],[-4.23,3.55,-25.71],[-4.2,3.59,-24.66],[-4.23,3.65,-23.62],[-4.24,3.72,-22.59],[-3.88,3.73,-22.12]],[[-14.03,3.72,-10.5],[-15.06,3.62,-10.5],[-16.09,3.53,-10.53],[-17.13,3.46,-10.5],[-18.19,3.4,-10.53],[-19.26,3.36,-10.5],[-20.29,3.34,-10.5],[-21.31,3.34,-10.5],[-22.26,3.36,-10.56],[-23.24,3.4,-10.53],[-24.32,3.45,-10.53],[-25.2,3.5,-10.47],[-26.19,3.59,-10.47],[-27.23,3.68,-10.5],[-28.0,3.72,-10.5],[-29.31,3.72,-10.52],[-30.08,3.72,-10.48],[-31.4,3.72,-10.5]]]}};
+const cfg=()=>ZNAV[PMAPS[mapI]?.n],STEP=.5,DIR=[[1,0],[-1,0],[0,1],[0,-1]];
 let N=[],id=new Map(),head=0,wins=[],dist=null,at=0;
-const here=()=>mapLoaded&&mapI===bot&&MODE=='zm';
+const here=()=>mapLoaded&&MODE=='zm'&&!!cfg();
 const key=(i,k,y)=>i+','+k+','+Math.round(y/1.5);
 function node(i,k,y){const q=key(i,k,y);let n=id.get(q);if(n===undefined){n=N.length;id.set(q,n);N.push({i,k,x:i*STEP,z:k*STEP,y,e:[],r:[]})}return n}
 function link(a,b,c,w){const d=doorOf(N[a],N[b]);N[a].e.push({to:b,c,w,d});N[b].r.push({from:a,c,d})}
 // ---- pulga ochiladigan eshik va zina to'siqlari (500) ----
-const DOORS=[[0.25,0.1,-12.31,2.85,1.0,0.0,0],[0.25,0.1,-6.53,1.9,1.0,0.0,0],[3.16,0.1,-8.75,2.45,-0.0,1.0,0],[-5.54,3.75,-8.75,3.95,-0.0,1.0,0],[10.95,0.1,-19.29,1.75,1.0,0.0,0],[-12.05,0.1,-18.14,1.95,1.0,0.0,0],[-9.87,0.1,1.75,2.0,-0.0,1.0,0],[-5.7,3.75,1.75,2.75,-0.0,1.0,0],[5.85,0.1,-17.35,2.35,-0.0,1.0,0],[-23.6,0.1,32.47,2.35,-0.71,0.71,0],[-38.88,0.1,-33.97,2.4,0.36,0.93,0],[39.94,0.1,-37.92,1.35,-0.59,0.81,0],[38.62,0.1,-38.87,1.3,-0.59,0.81,0],[26.37,0.1,32.96,2.75,0.74,0.67,0],[6.65,0.1,-51.45,3.35,-0.0,1.0,0],[9.38,0.1,-14.85,2.5,-0.0,1.0,0],[-42.52,0.1,-44.05,3.3,-0.0,1.0,0],[42.08,0.1,-43.65,1.6,-0.59,0.81,0],[11.15,0.1,-2.75,3.3,1.0,0.0,0],[1.85,0.1,3.0,1.7,-1.0,0.0,1],[17.1,0.1,-14.75,1.7,-1.0,0.0,1],[-17.54,0.1,30.37,1.7,-0.77,0.64,1],[4.1,0.1,-18.75,1.7,-1.0,0.0,1]];let doors=[];
+let doors=[];
 // eshik tekisligiga nisbatan: u — eni bo'ylab, v — normal bo'ylab
 const uv=(d,x,z)=>[(x-d.x)*-d.nz+(z-d.z)*d.nx,(x-d.x)*d.nx+(z-d.z)*d.nz];
 function doorOf(a,b){for(let k=0;k<doors.length;k++){const d=doors[k];if(Math.abs(a.y-d.y)>1.5)continue;const p=uv(d,a.x,a.z),q=uv(d,b.x,b.z);if(p[1]*q[1]<=0&&p[1]!==q[1]&&Math.abs(p[0])<d.w/2+.2&&Math.abs(q[0])<d.w/2+.2)return k}}
@@ -41,7 +46,7 @@ function doorOf(a,b){for(let k=0;k<doors.length;k++){const d=doors[k];if(Math.ab
 const cost=e=>e.c+(e.d!==undefined&&!doors[e.d].open?4000:0);
 let sign;function label(){if(!sign){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='#1c1410';g.fillRect(0,0,256,96);g.fillStyle='#ffd45a';g.font='bold 56px sans-serif';g.textAlign='center';g.fillText('🔒 500',128,68);sign=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:2})}return sign}
 function makeDoors(){const geo2=new T.BoxGeometry(1,1,1),iron=new T.MeshLambertMaterial({color:0x6e3b24}),hit=new T.MeshBasicMaterial({side:2});
- doors=DOORS.map(([x,fy,z,w,nx,nz,kind],k)=>{const h=kind?1.6:2.3,g=new T.Group(),yaw=Math.atan2(nx,nz);
+ doors=cfg().doors.map(([x,fy,z,w,nx,nz,kind],k)=>{const h=kind?1.6:2.3,g=new T.Group(),yaw=Math.atan2(nx,nz);
   const bar=(bw,bh,px,py,rz)=>{const m=new T.Mesh(geo2,iron);m.scale.set(bw,bh,.14);m.position.set(px,py,0);m.rotation.z=rz;g.add(m)};
   for(let i=0;i<4;i++)bar(w,.16,0,.3+i*(h-.45)/3,0);for(let i=0;i<=2;i++)bar(.14,h,(i-1)*(w/2-.08),h/2,0);bar(Math.hypot(w,h-.4),.14,0,h/2,Math.atan2(h-.4,w));
   for(const s of[-.09,.09]){const p=new T.Mesh(new T.PlaneGeometry(.8,.3),label());p.position.set(0,h*.62,s);g.add(p)}
@@ -64,32 +69,33 @@ function build(ms){const end=performance.now()+ms;
  while(head<N.length&&performance.now()<end){const a=head++,n=N[a];
   for(const[di,dk]of DIR){const x=n.x+di*STEP,z=n.z+dk*STEP;
    const y=floorAt(x,z,n.y);
-   if(n.y-y<1.3&&!blocked(x,z,y)&&!blocked(x-di*STEP/2,z-dk*STEP/2,Math.max(y,n.y))){link(a,node(n.i+di,n.k+dk,y),1);continue}}}
+   if(n.y-y<1.3&&!blocked(x,z,y)&&!blocked(x-di*STEP/2,z-dk*STEP/2,Math.max(y,n.y))){const to=node(n.i+di,n.k+dk,y);if(Math.abs(N[to].y-y)<.2)link(a,to,1);continue}}}
  if(head>=N.length&&!linked){linked=true;wins.forEach((w,o)=>{link(w.a,w.b,6,o);link(w.b,w.a,6,o)})}
  return head>=N.length}
 let geo,wood,linked=false;
 // [x, tokcha balandligi, z, eni, bo'yi, devor normali x, z] — GLB devoridagi teshiklardan olingan
-const WIN=[[10.8,1.05,-13.97,1.8,1.4,1,0],[10.8,4.7,-15.99,1.95,1.35,1,0],[-5.62,1.05,-20.4,1.8,1.4,0,1],[8.15,4.7,-20.4,1.65,1.35,0,1],[-12,4.7,-15.99,2.05,1.35,1,0],[-3.7,1.05,1.6,1.95,1.4,0,1],[-12.86,4.64,-8.4,1.15,1.45,0,1]];
-function setup(){linked=false;for(const[x,y,z,wd,h,nx,nz]of WIN){const side=d=>{const i=Math.round((x+nx*d*.7)/STEP),k=Math.round((z+nz*d*.7)/STEP);return node(i,k,floorAt(i*STEP,k*STEP,y-.9))};
+function setup(){linked=false;for(const[x,y,z,wd,h,nx,nz]of cfg().win){const side=d=>{const i=Math.round((x+nx*d*.7)/STEP),k=Math.round((z+nz*d*.7)/STEP);return node(i,k,floorAt(i*STEP,k*STEP,y-.9))};
  const w={x,y:y-1,z,hp:4,t:0,a:side(-1),b:side(1)};wins.push(w);boards(w,y,wd,h,nx,nz)}}
 function boards(w,sill,wd,h,nx,nz){geo=geo||new T.BoxGeometry(1,1,1);wood=wood||new T.MeshLambertMaterial({color:0x9a7448});
  const g=w.m=new T.Group();for(let k=0;k<4;k++){const b=new T.Mesh(geo,wood);b.scale.set(wd+.16,.17,.22);b.position.y=h*(k+.5)/4;b.rotation.z=(k%2?1:-1)*.05;g.add(b)}
  g.position.set(w.x,sill,w.z);g.rotation.y=Math.atan2(nx,nz);S.add(g)}
 function show(o,hp){const w=wins[o];if(!w)return;w.hp=hp;w.m.children.forEach((b,k)=>b.visible=k<hp)}
 function nearest(x,z,y){const i=Math.round(x/STEP),k=Math.round(z/STEP);
- for(let r=0;r<4;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(const h of[0,-1,1]){const n=id.get(i+a+','+(k+b)+','+(Math.round(y/1.5)+h));if(n!==undefined&&Math.abs(N[n].y-y)<1.4)return n}}
+ // avval bir xil balandlikdagi nuqta (zina yonida tiqilib qolmaslik uchun)
+ for(const lim of[.4,1.4])for(let r=0;r<4;r++){let best,bd=1e9;for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(const h of[0,-1,1]){const n=id.get(i+a+','+(k+b)+','+(Math.round(y/1.5)+h));if(n===undefined||Math.abs(N[n].y-y)>=lim)continue;const d=Math.hypot(N[n].x-x,N[n].z-z);if(d<bd){bd=d;best=n}}if(best!==undefined)return best}}
 function flowZ(){at=performance.now();dist=new Int32Array(N.length).fill(1e9);const B=[[]];
  const put=(n,d)=>{if(d<dist[n]){dist[n]=d;(B[d]||(B[d]=[])).push(n)}};
  for(const p of[me,...Object.values(P)])if(p&&p.hp>0){const n=nearest(p.x,p.z,p.y||0);if(n!==undefined)put(n,0)}
  for(let d=0;d<B.length;d++)for(const n of B[d]||[])if(dist[n]===d)for(const e of N[n].r)put(e.from,d+cost(e))}
-const lm2=loadMap;loadMap=function(i){if(mapLoaded)return;lm2(i);if(i!==bot)return;
- N=[];id=new Map();head=0;wins=[];dist=null;bridgeFloor();makeDoors();const s=XD.bot.start,I=Math.round(s[0]/STEP),K=Math.round(s[1]/STEP);node(I,K,floorAt(I*STEP,K*STEP,.5));
- setup();bridgeSeeds();for(const[px,py,pz]of COL.yellow){const i=Math.round(px/STEP),k=Math.round(pz/STEP);node(i,k,floorAt(i*STEP,k*STEP,py))}const tick=()=>{if(!build(10))setTimeout(tick,20)};tick()};
+const lm2=loadMap;loadMap=function(i){if(mapLoaded)return;lm2(i);if(!cfg())return;
+ N=[];id=new Map();head=0;wins=[];dist=null;bridgeFloor();makeDoors();const s=cfg().start,I=Math.round(s[0]/STEP),K=Math.round(s[1]/STEP);node(I,K,floorAt(I*STEP,K*STEP,.5));
+ setup();bridgeSeeds();for(const[px,py,pz]of cfg().seeds){const i=Math.round(px/STEP),k=Math.round(pz/STEP);node(i,k,floorAt(i*STEP,k*STEP,py))}const tick=()=>{if(!build(10))setTimeout(tick,20)};tick()};
 const nx=next;next=function(z,t){if(!here())return nx(z,t);
  if(z.v_){const v=z.v_;v.p=Math.min(1,(performance.now()-v.t)/700);z.x=v.x+(v.X-v.x)*v.p;z.z=v.z+(v.Z-v.z)*v.p;z.y=v.y+Math.sin(v.p*Math.PI)*.9;if(v.p>=1){z.y=v.y;z.v_=null}return[z.x,z.z]}
  if(!dist||performance.now()-at>500||dist.length!==N.length&&performance.now()-at>200)flowZ();
  const ty=t===me?me.y||0:t.y||0;if(Math.hypot(t.x-z.x,t.z-z.z)<1.2&&Math.abs(ty-(z.y||0))<1)return[t.x,t.z];
  const n=nearest(z.x,z.z,z.y||0);if(n===undefined||dist[n]>=1e9)return nx(z,t);
+ const tm=performance.now();if(!z.s_||Math.hypot(z.x-z.s_.x,z.z-z.s_.z)>.25)z.s_={x:z.x,z:z.z,t:tm};else if(tm-z.s_.t>1500&&!N[n].e.some(e=>e.w!==undefined)){z.x=N[n].x;z.z=N[n].z;z.s_.t=tm}
  let best=null,d=dist[n];for(const e of N[n].e)if(dist[e.to]+cost(e)<=d&&dist[e.to]<dist[n]){d=dist[e.to]+cost(e);best=e}
  if(!best)return[t.x,t.z];const m=N[best.to];
  if(best.w!==undefined){const w=wins[best.w];
@@ -102,14 +108,14 @@ const nx=next;next=function(z,t){if(!here())return nx(z,t);
  let f=null;for(const e of m.e)if(e.w===undefined&&dist[e.to]<dist[best.to]){f=N[e.to];break}
  return f&&Math.hypot(m.x-z.x,m.z-z.z)<.35?[f.x,f.z]:[m.x,m.z]};
 // ko'prik taxtalari orasidagi tirqishlardan tushib ketmaslik uchun ko'rinmas tekis pol
-const DECK=[[[-3.92,3.72,-42.1],[-2.52,3.72,-40.97],[-2.49,3.72,-40.12],[-2.5,3.72,-38.7],[-4.2,3.7,-37.92],[-4.2,3.64,-36.89],[-4.2,3.58,-35.87],[-4.2,3.53,-34.78],[-4.2,3.5,-33.76],[-4.2,3.47,-32.74],[-4.2,3.45,-31.71],[-4.2,3.44,-30.69],[-4.2,3.44,-29.67],[-4.26,3.45,-28.72],[-4.21,3.47,-27.79],[-4.2,3.51,-26.77],[-4.23,3.55,-25.71],[-4.2,3.59,-24.66],[-4.23,3.65,-23.62],[-4.24,3.72,-22.59],[-3.88,3.73,-22.12]],[[-14.03,3.72,-10.5],[-15.06,3.62,-10.5],[-16.09,3.53,-10.53],[-17.13,3.46,-10.5],[-18.19,3.4,-10.53],[-19.26,3.36,-10.5],[-20.29,3.34,-10.5],[-21.31,3.34,-10.5],[-22.26,3.36,-10.56],[-23.24,3.4,-10.53],[-24.32,3.45,-10.53],[-25.2,3.5,-10.47],[-26.19,3.59,-10.47],[-27.23,3.68,-10.5],[-28.0,3.72,-10.5],[-29.31,3.72,-10.52],[-30.08,3.72,-10.48],[-31.4,3.72,-10.5]]];
-function bridgeFloor(){for(const P of DECK){const pts=[...P],ext=(a,b)=>a.map((v,i)=>v+(v-b[i])*.6);pts.unshift(ext(P[0],P[1]));pts.push(ext(P[P.length-1],P[P.length-2]));
+function bridgeFloor(){for(const P of cfg().deck||[]){const pts=[...P],ext=(a,b)=>a.map((v,i)=>v+(v-b[i])*.6);pts.unshift(ext(P[0],P[1]));pts.push(ext(P[P.length-1],P[P.length-2]));
  for(let n=0;n+1<pts.length;n++){const[x1,y1,z1]=pts[n],[x2,y2,z2]=pts[n+1],l=Math.hypot(x2-x1,z2-z1)||1,ox=-(z2-z1)/l*.75,oz=(x2-x1)/l*.75;
   const a=[x1+ox,y1,z1+oz],b=[x1-ox,y1,z1-oz],c=[x2+ox,y2,z2+oz],d=[x2-ox,y2,z2-oz];
   for(const t of[[...a,...b,...c],[...b,...d,...c]]){t.f=true;for(let x=Math.floor(Math.min(t[0],t[3],t[6])-.3);x<=Math.max(t[0],t[3],t[6])+.3;x++)for(let z=Math.floor(Math.min(t[2],t[5],t[8])-.3);z<=Math.max(t[2],t[5],t[8])+.3;z++){const k=x*1000+z;let q=PH.c.get(k);if(!q)PH.c.set(k,q=[]);q.push(t)}}}}}
 // zombilar faqat osma ko'priklarning uzoq uchidan keladi: [boshi, oxiri, balandlik]
 const BRIDGE=[[-5.1,-41.5,-5.1,-37,3],[-31,-10.5,-27,-10.5,4.2]];let SP=[];
-function bridgeSeeds(){SP=[];for(const[x1,z1,x2,z2,h]of BRIDGE)for(let s=0;s<=1;s+=.125)for(const o of[0,-.5,.5,-1,1]){const x=x1+(x2-x1)*s+(z1===z2?0:o),z=z1+(z2-z1)*s+(z1===z2?o:0),i=Math.round(x/STEP),k=Math.round(z/STEP),fy=floorAt(i*STEP,k*STEP,h+.3);
+function bridgeSeeds(){SP=[];const own=cfg().spawns;
+ if(own){for(const[px,pz]of own)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const i=Math.round((px+a)/STEP),k=Math.round((pz+b)/STEP);if(!blocked(i*STEP,k*STEP,0))SP.push(node(i,k,0))}return}for(const[x1,z1,x2,z2,h]of BRIDGE)for(let s=0;s<=1;s+=.125)for(const o of[0,-.5,.5,-1,1]){const x=x1+(x2-x1)*s+(z1===z2?0:o),z=z1+(z2-z1)*s+(z1===z2?o:0),i=Math.round(x/STEP),k=Math.round(z/STEP),fy=floorAt(i*STEP,k*STEP,h+.3);
  if(fy>2.5&&!blocked(i*STEP,k*STEP,fy))SP.push(node(i,k,fy))}}
 const sp=spawnPoint;spawnPoint=function(p){if(!here())return sp(p);if(!dist)flowZ();
  const ok=SP.filter(n=>dist[n]<1e9),L=ok.length?ok:SP;if(!L.length)return sp(p);const n=N[L[Math.random()*L.length|0]];return{x:n.x,z:n.z,y:n.y}};
