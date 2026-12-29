@@ -2,7 +2,7 @@
 const DEVOR=['devor.jpg'];
 (()=>{
 const HASH=3150792996,MAX=15e6,hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
-let mesh=null,cur=null,mine={v:0,file:null},url=null;const cache={};
+let mesh2=null,mesh=null,cur=null,mine={v:0,file:null},url=null;const cache={};
 function media(u,video){if(cache[u])return cache[u];const e=document.createElement(video?'video':'img');
  if(video){e.muted=true;e.loop=e.playsInline=true}e.src=u;const t=video?new T.VideoTexture(e):new T.Texture(e);t.minFilter=T.LinearFilter;t.generateMipmaps=false;
  if(!video)e.onload=()=>t.needsUpdate=true;return cache[u]={e,t,v:video}}
@@ -13,14 +13,14 @@ function tick(){if(!mesh)return;const here=on&&PM().n=='Nuketown';
  if(cur&&cur!==m&&cur.v)cur.e.pause();cur=m;
  if(m.v){if(!here){m.e.pause();return}
   if(!m.g&&AC){m.g=AC.createGain();m.g.gain.value=0;AC.createMediaElementSource(m.e).connect(m.g).connect(AC.destination);m.e.muted=false}
-  if(m.g)m.g.gain.value=vol(Math.hypot(me.x-7.02,me.z+9.13));
+  if(m.g)m.g.gain.value=vol(Math.hypot(me.x+4.6,me.z+1.2));
   if(m.e.paused)m.e.play().catch(()=>{m.e.muted=true;m.g=m.g||null;m.e.play().catch(()=>{})})}
- const w=m.v?m.e.videoWidth:m.e.naturalWidth,h=m.v?m.e.videoHeight:m.e.naturalHeight;mesh.visible=!!w;if(!w)return;
- const k=Math.min(2.5/w,1.75/h);mesh.scale.set(w*k,h*k,1);
+ const w=m.v?m.e.videoWidth:m.e.naturalWidth,h=m.v?m.e.videoHeight:m.e.naturalHeight;mesh.visible=!!w;mesh2.visible=!!w;if(!w)return;
+ const k=Math.min(1.5/w,1.75/h);mesh.scale.set(w*k,h*k,1);mesh2.scale.copy(mesh.scale);
  if(mesh.material.map!==m.t){mesh.material.map=m.t;mesh.material.needsUpdate=true}}
 addEventListener('pointerdown',()=>{if(cur&&cur.v&&cur.g)cur.e.muted=false},true);
 const lm=loadMap;loadMap=function(i){if(mapLoaded)return;lm(i);if(PM().n!='Nuketown')return;
- mesh=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial());mesh.position.set(7.02,1.24,-9.13);mesh.rotation.y=Math.atan2(-.975,.22);mesh.visible=false;S.add(mesh);tick()};
+ mesh=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial());mesh.position.set(-4.99,2.02,-2.73);mesh.rotation.y=Math.atan2(.03,-1);mesh2=new T.Mesh(mesh.geometry,mesh.material);mesh2.position.set(-4.28,2.02,.37);mesh2.rotation.y=Math.atan2(.47,.88);mesh.visible=mesh2.visible=false;S.add(mesh,mesh2);tick()};
 setInterval(tick,100);
 const db=f=>{try{const r=indexedDB.open('tt_devor',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>f(r.result.transaction('f','readwrite').objectStore('f'))}catch(e){}};
 function set(v,file,save){if(url){if(cur&&cur.v)cur.e.pause();delete cache[url];URL.revokeObjectURL(url);url=null}

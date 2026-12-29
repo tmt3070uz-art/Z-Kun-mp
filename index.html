@@ -96,7 +96,7 @@ window.ldPick=zm=>{const n=zm?'zm':'tdm'+(1+Math.random()*3|0);return['url('+IMG
 <script src="map1.js"></script>
 <script src="map2.js"></script>
 <script src="fighters.js"></script>
-<script src="data1.js?v=94"></script><script>
+<script src="data1.js?v=95"></script><script>
 (()=>{
 const css=`#menu{display:flex;padding:0;overflow:hidden;background:linear-gradient(#8d6f9d,#e3b3bd 45%,#eee3ee 58%,#4a3d55);touch-action:manipulation}
 #lv{position:absolute;inset:0;width:100%;height:100%}
@@ -166,7 +166,7 @@ function modes(){const s=at('','full rj');let tab=1,online=window.netOn!==false;
  function paint(){tabs.forEach((b,i)=>b.classList.toggle('on',(i==0)==!!tab));who.forEach((b,i)=>b.classList.toggle('on',(i==0)==online));body.textContent='';
   (tab?[...$('mp').children]:[null,'z','b']).forEach((m,k)=>{const z=m=='z',zb=m=='b';if(z||zb)m=null;const n=m?(window.uz?uz(m):m.textContent):zb?'Botqoq':z?'Oxirgi bekat':'Tungi shahar';const c=el('button','',n,body,()=>{
    $('gm').children[tab].click();if(m)m.click();else{window.useZ=z;window.ZMAP=zb?'botqoq':null}modeName=n;try{localStorage.setItem('tt_mode',JSON.stringify([tab,n]))}catch(e){}window.netOn=online;store('tt_net',online?'1':'0');if(!online&&peer){$('lbx').click();party=[];hosting=true}else if(peer)lbSend();s.remove();draw()});
-   const img={BuShaxar:'bushaxar',Kanteynr:'kanteynr',Kema:'kema',Ombor:'ombor','Katta ombor':'katta','Muz mahalla':'muz','Tungi shahar':'tungi','Oxirgi bekat':'bekat','Eski zavod':'zavod','Mahalla arena':'mahalla',Botqoq:'botqoq'}[n];
+   const img={BuShaxar:'bushaxar',Kanteynr:'kanteynr',Kema:'kema',Ombor:'ombor','Katta ombor':'katta','Muz mahalla':'muz','Tungi shahar':'tungi','Oxirgi bekat':'bekat','Eski zavod':'zavod','Mahalla arena':'mahalla',Botqoq:'botqoq',Yaxta:'yaxta'}[n];
     c.style.background=`linear-gradient(#0000 45%,#000b),`+(img?`url(${IMG['maps/'+img]}) center/cover`:`linear-gradient(hsl(${k*67+200} 40% 65%),hsl(${k*67+200} 30% 25%))`);c.style.color='#fff';c.style.textShadow='0 1px 4px #000'})}
  paint()}
 addEventListener('load',()=>setTimeout(()=>{try{const v=JSON.parse(localStorage.getItem('tt_mode'));if(!v)return;let[t,n]=v;n={Nuketown:'BuShaxar',Shipment:'Kanteynr',Hijacked:'Kema'}[n]||n;$('gm').children[t].click();
@@ -499,12 +499,12 @@ addEventListener('load',()=>setTimeout(()=>{for(const id of['solo','lbgo']){cons
 <script src="effekt.js?v=1"></script>
 <script src="natija.js?v=4"></script>
 <script src="sorov.js?v=4"></script>
-<script src="devor.js?v=2"></script>
+<script src="devor.js?v=3"></script>
 <script src="ombor.js?v=1"></script>
 <script src="yangi.js?v=4"></script>
 <script src="snayper_data.js?v=4"></script>
 <script src="snayper.js?v=3"></script>
 <script src="til.js?v=4"></script>
 <script src="xaritalar_data.js?v=1"></script>
-<script src="col.js?v=1"></script><script src="xaritalar.js?v=4"></script><script src="dropX.js?v=1"></script><script src="xarita2.js?v=1"></script>
+<script src="col.js?v=1"></script><script src="xaritalar.js?v=5"></script><script src="dropX.js?v=1"></script><script src="xarita2.js?v=2"></script><script src="yaxta_data.js?v=1"></script><script src="yangilik.js?v=1"></script>
 </body></html>

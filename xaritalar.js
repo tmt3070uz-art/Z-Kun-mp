@@ -39,6 +39,20 @@ function lambert(m){
  if(m.emissive&&m.emissive.r+m.emissive.g+m.emissive.b>0){o.emissive=m.emissive.clone().convertLinearToSRGB();o.emissiveIntensity=m.emissiveIntensity}
  const n=new T.MeshLambertMaterial(o);n.name=m.name;cache.set(m,n);return n}
 
+// harakatsiz jismlarni material va 24 m li katak bo'yicha birlashtiradi
+function merge(root){const G=new Map(),c=new T.Vector3();
+ root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||!o.visible||o.matrixWorld.determinant()<0)return;
+  const g=o.geometry,A=Object.keys(g.attributes).sort();if(A.some(n=>g.attributes[n].isInterleavedBufferAttribute)||Object.keys(g.morphAttributes).length)return;
+  g.computeBoundingBox();g.boundingBox.getCenter(c).applyMatrix4(o.matrixWorld);
+  const k=[o.material.uuid,Math.floor(c.x/24),Math.floor(c.z/24),...A.map(n=>n+g.attributes[n].array.constructor.name+g.attributes[n].normalized)].join();
+  (G.get(k)||G.set(k,[]).get(k)).push(o)});
+ for(const L of G.values()){if(L.length<2)continue;
+  const gs=L.map(o=>o.geometry.clone().applyMatrix4(o.matrixWorld)),out=new T.BufferGeometry(),idx=[];let base=0;
+  for(const n in gs[0].attributes){const a=gs[0].attributes[n],arr=new a.array.constructor(gs.reduce((s,g)=>s+g.attributes[n].array.length,0));let p=0;
+   for(const g of gs){arr.set(g.attributes[n].array,p);p+=g.attributes[n].array.length}out.setAttribute(n,new T.BufferAttribute(arr,a.itemSize,a.normalized))}
+  for(const g of gs){const n=g.attributes.position.count,ix=g.index;for(let i=0,m=ix?ix.count:n;i<m;i++)idx.push(base+(ix?ix.getX(i):i));base+=n;g.dispose()}
+  out.setIndex(idx);out.computeBoundingSphere();root.add(new T.Mesh(out,L[0].material));L.forEach(o=>o.parent.remove(o))}}
+
 function addVisuals(buf,onDone){
  // o‘yinda `const self=mate()` bor: u window.self ni yopib qo‘yadi, GLTFLoader esa self.URL dan foydalanadi
  try{if(typeof self!='undefined'&&self&&!self.URL){self.URL=window.URL;self.webkitURL=window.webkitURL}}catch(e){}
@@ -55,7 +69,7 @@ function addVisuals(buf,onDone){
      for(let k=0;k<d.count;k++)im.setMatrixAt(k,mats[k].clone().multiply(p.matrixWorld));
      im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;root.add(im)}});
    root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)o.material=lambert(o.material)});
-   root.updateMatrixWorld(true);root.traverse(o=>{o.matrixAutoUpdate=false});
+   root.updateMatrixWorld(true);merge(root);root.updateMatrixWorld(true);root.traverse(o=>{o.matrixAutoUpdate=false});
    S.add(root);if(onDone)onDone()}).catch(fail)},fail)}
 
 function note(text){const d=document.createElement('div');d.textContent=text;

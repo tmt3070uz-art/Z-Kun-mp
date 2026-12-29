@@ -381,7 +381,7 @@ function onClientData(d){
  if(over&&!d.o)restart();
  round=d.r;over=d.o;SC=d.sc;d.b.forEach((v,i)=>B[i]=v);
  const seen={};
- d.z.forEach(([id,x,z,a])=>{seen[id]=1;const e=Z[id]||(Z[id]={x,z,g:zombie(id)});e.x=x;e.z=z;e.yaw=a});
+ d.z.forEach(([id,x,z,a,y])=>{seen[id]=1;const e=Z[id]||(Z[id]={x,z,g:zombie(id)});e.x=x;e.z=z;e.y=y;e.yaw=a});
  for(const id in Z)if(!seen[id])kill(id);
  const ps={};
  d.p.forEach(([id,x,z,yaw,hp,g,a])=>{if(id==peer.id)return;ps[id]=1;const p=P[id]||(P[id]={g:mate()});Object.assign(p,{x,z,yaw,hp});setGuns(p.g,g,a)});
@@ -508,7 +508,7 @@ function step(dt){
  if(sendT<=0){sendT=.08;
   if(!isHost)hostC.send({t:'me',x:me.x,z:me.z,yaw:me.yaw,hp:me.hp,g:me.gun,a:alt(),k:me.k,earn:me.earn,dn:me.dn});
   else if(conns.length){const s={t:'s',r:round,o:over,b:B,sc:board(),
-   z:Object.entries(Z).map(([id,z])=>[+id,z.x,z.z,z.g.rotation.y]),
+   z:Object.entries(Z).map(([id,z])=>[+id,z.x,z.z,z.g.rotation.y,z.y||0]),
    p:[[peer.id,me.x,me.z,me.yaw,me.hp,me.gun,alt()],...Object.entries(P).map(([id,p])=>[id,p.x,p.z,p.yaw,p.hp,...p.g.userData.key.split(',').map(Number)])]};
    conns.forEach(c=>c.send(s))}}
 }

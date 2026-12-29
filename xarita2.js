@@ -1,4 +1,4 @@
-(()=>{const C=COL,bot=PMAPS.findIndex(m=>m.n=='Botqoq'),K=PMAPS[0];
+(()=>{const C=COL;C.a=[-7,31];C.b=[-1,-34];const bot=PMAPS.findIndex(m=>m.n=='Botqoq'),K=PMAPS[0];
 Object.assign(K,{r:C.kr,a:C.a,b:C.b,runs:[],m:[],col:[{p:C.koc}],climb:1,glb:0});
 const free=(x,z,y)=>{for(let r=0;r<12;r+=.5)for(let k=0;k<12;k++){const X=x+Math.cos(k/1.91)*r,Z_=z+Math.sin(k/1.91)*r;if(!blocked(X,Z_,y)&&Math.abs(floorAt(X,Z_,y)-y)<.6)return{x:X,z:Z_,y}}return{x,z,y}};
 const sa=spawnAt;spawnAt=t=>{if(!mapLoaded)return sa(t);if(mapI===bot){const p=C.yellow[Math.random()*C.yellow.length|0];return free(p[0],p[2],p[1])}
