@@ -44,7 +44,7 @@ function merge(root){const G=new Map(),c=new T.Vector3();
  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||!o.visible||o.matrixWorld.determinant()<0)return;
   const g=o.geometry,A=Object.keys(g.attributes).sort();if(A.some(n=>g.attributes[n].isInterleavedBufferAttribute)||Object.keys(g.morphAttributes).length)return;
   g.computeBoundingBox();g.boundingBox.getCenter(c).applyMatrix4(o.matrixWorld);
-  const k=[o.material.uuid,Math.floor(c.x/24),Math.floor(c.z/24),...A.map(n=>n+g.attributes[n].array.constructor.name+g.attributes[n].normalized)].join();
+  const M=o.material,k=[M.type,M.color&&M.color.getHex(),M.emissive&&M.emissive.getHex(),M.map&&M.map.uuid,M.side,M.vertexColors,M.flatShading,M.opacity,M.alphaTest,Math.floor(c.x/24),Math.floor(c.z/24),...A.map(n=>n+g.attributes[n].array.constructor.name+g.attributes[n].normalized)].join();
   (G.get(k)||G.set(k,[]).get(k)).push(o)});
  for(const L of G.values()){if(L.length<2)continue;
   const gs=L.map(o=>o.geometry.clone().applyMatrix4(o.matrixWorld)),out=new T.BufferGeometry(),idx=[];let base=0;
@@ -53,6 +53,7 @@ function merge(root){const G=new Map(),c=new T.Vector3();
   for(const g of gs){const n=g.attributes.position.count,ix=g.index;for(let i=0,m=ix?ix.count:n;i<m;i++)idx.push(base+(ix?ix.getX(i):i));base+=n;g.dispose()}
   out.setIndex(idx);out.computeBoundingSphere();root.add(new T.Mesh(out,L[0].material));L.forEach(o=>o.parent.remove(o))}}
 
+window.mergeStatic=merge;
 function addVisuals(buf,onDone){
  // o‘yinda `const self=mate()` bor: u window.self ni yopib qo‘yadi, GLTFLoader esa self.URL dan foydalanadi
  try{if(typeof self!='undefined'&&self&&!self.URL){self.URL=window.URL;self.webkitURL=window.webkitURL}}catch(e){}

@@ -8,7 +8,7 @@ const lm=loadMap;loadMap=function(i){if(mapLoaded)return;lm(i);if(i!==yId)return
  // o'q to'sig'i: 8 m bo'laklarga bo'lingan ko'rinmas to'r (otishda faqat yaqin bo'laklar tekshiriladi)
  const s=atob(YAXTA_COL),v=new Int16Array(Uint8Array.from(s,c=>c.charCodeAt(0)).buffer),ch={};
  for(let k=0;k<v.length;k+=9){const c=Math.floor(v[k]/400)+','+Math.floor(v[k+2]/400);const a=ch[c]||(ch[c]=[]);for(let n=0;n<9;n++)a.push(v[k+n]/100)}
- const mat=new T.MeshBasicMaterial({side:2});
+ const mat=new T.MeshBasicMaterial({side:2,visible:false});
  for(const a of Object.values(ch)){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeBoundingSphere();const m=new T.Mesh(g,mat);m.visible=false;m.updateMatrixWorld();S.add(m);walls.push(m)}
  const p=spawnAt(0);START.x=me.x=p.x;START.z=me.z=p.z;me.y=p.y;VIS('yaxta.js?r=4','YAXTA_GZ');sea()};
 // dengiz: takrorlanadigan to'lqin rasmi, sekin oqadi
@@ -19,7 +19,7 @@ function sea(){const c=document.createElement('canvas');c.width=c.height=128;con
  const m=new T.Mesh(new T.PlaneGeometry(1400,1400),new T.MeshBasicMaterial({map:t,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=-3.1;
  m.onBeforeRender=()=>{t.offset.x=performance.now()*4e-5%1};S.add(m)}
 // botlarning ko'rish tekshiruvi 0,25 s eslab qolinadi (qotishlarning oldini oladi)
-const seenL=new Map();let cleared=0;const los0=los;los=(a,b)=>{if(!mapLoaded||mapI!==yId)return los0(a,b);
+const seenL=new Map();let cleared=0;const los0=los;los=(a,b)=>{if(!mapLoaded)return los0(a,b);
  const now=performance.now();if(now-cleared>250){seenL.clear();cleared=now}
  const k=[a.x,a.y||0,a.z,b.x,b.y||0,b.z].map(Math.round).join();let v=seenL.get(k);if(v===undefined)seenL.set(k,v=los0(a,b));return v};
 const sa=spawnAt;spawnAt=t=>{if(!mapLoaded||mapI!==yId)return sa(t);const bx=t?48.5:-48.5;
@@ -45,7 +45,7 @@ function doorOf(a,b){for(let k=0;k<doors.length;k++){const d=doors[k];if(Math.ab
 // zombilar yopiq eshikni faqat boshqa yo'l umuman bo'lmasa kesib o'tadi
 const cost=e=>e.c+(e.d!==undefined&&!doors[e.d].open?4000:0);
 let sign;function label(){if(!sign){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='#1c1410';g.fillRect(0,0,256,96);g.fillStyle='#ffd45a';g.font='bold 56px sans-serif';g.textAlign='center';g.fillText('🔒 500',128,68);sign=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:2})}return sign}
-function makeDoors(){const geo2=new T.BoxGeometry(1,1,1),iron=new T.MeshLambertMaterial({color:0x6e3b24}),hit=new T.MeshBasicMaterial({side:2});
+function makeDoors(){const geo2=new T.BoxGeometry(1,1,1),iron=new T.MeshLambertMaterial({color:0x6e3b24}),hit=new T.MeshBasicMaterial({side:2,visible:false});
  doors=cfg().doors.map(([x,fy,z,w,nx,nz,kind],k)=>{const h=kind?1.6:2.3,g=new T.Group(),yaw=Math.atan2(nx,nz);
   const bar=(bw,bh,px,py,rz)=>{const m=new T.Mesh(geo2,iron);m.scale.set(bw,bh,.14);m.position.set(px,py,0);m.rotation.z=rz;g.add(m)};
   for(let i=0;i<4;i++)bar(w,.16,0,.3+i*(h-.45)/3,0);for(let i=0;i<=2;i++)bar(.14,h,(i-1)*(w/2-.08),h/2,0);bar(Math.hypot(w,h-.4),.14,0,h/2,Math.atan2(h-.4,w));
