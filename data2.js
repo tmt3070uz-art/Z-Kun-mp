@@ -30,7 +30,7 @@ sub.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);ma
 let hide_,last=0;
 const hasBot=()=>on&&Object.values(P).some(p=>p.name==NAME&&(MODE!='tdm'||p.team==myTeam));
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
-let botVoice=ls('tt_bv2')=='1';
+let botVoice=ls('tt_bv2')!=='0';
 function say(t,preview){if(!preview&&!hasBot())return;last=Date.now();
   sub.textContent=NAME+': '+t;clearTimeout(hide_);hide_=setTimeout(()=>sub.style.display='none',3500);
   if((!botVoice&&!preview)||!spkOn)return;
@@ -131,12 +131,5 @@ async function make(t){const r=await fetch('https://api.elevenlabs.io/v1/text-to
 setInterval(()=>{rb.style.display=on?'none':'';if(!on){btn.style.display=box.style.display='none';was=null;return}btn.style.display='';
  // o'z jamoamdagi bitta bot Ustoz bo'ladi
  if(isHost)for(const tm of MODE=='tdm'?[0,1]:[null]){const g=Object.values(P).filter(p=>p.bot&&(tm==null||p.team==tm));if(g[0]&&!g.some(p=>p.name==NAME))g[0].name=NAME}
- // AI bot o'zi ham o'yinchi: urilsa va dushman ursa gapiradi
- const ai=Object.values(P).find(p=>p.name==NAME&&(MODE!='tdm'||p.team==myTeam));
- 
- const now={k:me.k,dn:me.dn,hp:me.hp,mag:me.mag},t=Date.now();
- if(!was){say(fresh(L.start));tipAt=t+20000}
- else{let ev=now.dn>was.dn?'die':now.k>was.k?'kill':now.hp>0&&now.hp<40&&was.hp>=40?'low':now.mag<=4&&was.mag>4?'ammo':null;
-  if(ev&&t-last>9000)say(fresh(L[ev]));else if(t>tipAt&&t-last>15000){say(fresh(L.tip));tipAt=t+45000+Math.random()*25000}}
- was=now},500);
+},500);
 })();
