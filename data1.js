@@ -10,8 +10,8 @@ function geo(d){const g=new T.BufferGeometry(),f=(s,k,n)=>new T.BufferAttribute(
   g.setAttribute('skinIndex',new T.BufferAttribute(a,4));g.setAttribute('skinWeight',new T.BufferAttribute(w,4))}
  g.computeVertexNormals();return g}
 const lm=(d,o={})=>new T.MeshLambertMaterial({map:d.t<0?null:TX[d.t],color:d.t<0?0xff2010:0xffffff,alphaTest:.4,emissive:d.t<0?0xff2010:0,side:2,...o});
-const R=new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true}), S=new T.Scene(), C=new T.PerspectiveCamera(72,1,.1,950);
-R.setPixelRatio(Math.min(devicePixelRatio,Math.max(1,720/Math.min(innerWidth,innerHeight))));document.body.prepend(R.domElement);
+const LOW=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;const R=new T.WebGLRenderer({antialias:!LOW,logarithmicDepthBuffer:!LOW,powerPreference:'high-performance'}), S=new T.Scene(), C=new T.PerspectiveCamera(72,1,.1,950);
+R.setPixelRatio(Math.min(devicePixelRatio,Math.max(1,(LOW?560:720)/Math.min(innerWidth,innerHeight))));document.body.prepend(R.domElement);
 function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
 onresize=size;size();
 {const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,512);
@@ -776,7 +776,7 @@ $('mic').onclick=async()=>{try{if(!mic){mic=await navigator.mediaDevices.getUser
 $('spk').onclick=()=>{spkOn=!spkOn;for(const a of Object.values(auds))a.muted=!spkOn;$('spk').classList.toggle('off',!spkOn)};
 for(const n of['touchend','click'])addEventListener(n,()=>{for(const a of Object.values(auds))if(a.paused)a.play().catch(()=>{})},true);
 // --- chat ovozi ---
-const heard0=heard;heard=function(who,i){heard0(who,i);const s=window.speechSynthesis;if(!s||!spkOn||localStorage.getItem('tt_bv2')!='1'||!Object.values(P).some(p=>p.bot||p.name=='Moxriddin'))return;const u=new SpeechSynthesisUtterance(SOZ[i].replace(/[‘’]/g,"'")),v=s.getVoices(),x=['uz','tr','ru'].map(l=>v.filter(o=>o.lang.startsWith(l))).find(a=>a.length);
+const heard0=heard;heard=function(who,i){heard0(who,i);const s=window.speechSynthesis;return;if(!s||!spkOn||localStorage.getItem('tt_bv2')!='1'||!Object.values(P).some(p=>p.bot||p.name=='Moxriddin'))return;const u=new SpeechSynthesisUtterance(SOZ[i].replace(/[‘’]/g,"'")),v=s.getVoices(),x=['uz','tr','ru'].map(l=>v.filter(o=>o.lang.startsWith(l))).find(a=>a.length);
  if(x){u.voice=x.find(o=>/male|erkak|tolga|dmitr|pavel/i.test(o.name)&&!/female/i.test(o.name))||x[0];u.lang=u.voice.lang}else u.lang='tr-TR';u.pitch=.4;u.rate=1.45;s.cancel();s.speak(u)};
 // ==== persanajlar ====
 const CHD=FIGHTERS.map(d=>({n:d.n,p:[],r:d}));
