@@ -658,7 +658,7 @@ function spawnAt(team){const M=PM(),a=team?M.b:M.a;for(let i=0;i<40;i++){const x
 function loadout(){$('wp').style.display='';inv=[{id:myGun,mag:G[myGun][3],res:G[myGun][4]},{id:0,mag:12,res:96}];equip(0);me.hp=me.max=100;Object.assign(me,spawnAt(myTeam));const o=myTeam?PM().a:PM().b;me.yaw=Math.atan2(me.x-o[0],me.z-o[1]);me.pit=0}
 // --- botlar ---
 function addBot(team){const id='bot'+(++bseq),s=MODE=='tdm'?spawnAt(team):{x:me.x+2+bseq,z:me.z+2},p=P[id]={g:mate(),bot:true,team,name:BOTN[(bseq-1)%10],hp:100,yaw:0,k:0,dn:0,cd:1,seen:0,path:[],pt:0,hurtT:9,...s};p.sn=MODE=='tdm'&&!Object.values(P).some(o=>o!==p&&o.bot&&o.sn&&o.team===team);
- const bg=p.sn?10+(Math.random()*2|0):[1,2,3,4,5,6,7,8][(bseq+Math.random()*3|0)%8];p.gun=bg;p.mag=G[bg][3];setGuns(p.g,bg,-1);if(!addBot.bag||!addBot.bag.length)addBot.bag=CHD.map((_,i)=>i).sort(()=>Math.random()-.5);p.cid=addBot.bag.pop()}
+ const bg=MODE=='zm'?0:p.sn?10+(Math.random()*2|0):[1,2,3,4,5,6,7,8][(bseq+Math.random()*3|0)%8];p.gun=bg;p.mag=G[bg][3];p.res=G[bg][4];p.pts=500;setGuns(p.g,bg,-1);if(!addBot.bag||!addBot.bag.length)addBot.bag=CHD.map((_,i)=>i).sort(()=>Math.random()-.5);p.cid=addBot.bag.pop()}
 const free_=(x,z)=>!grid[cz_(z)*W+cx_(x)];
 function los(a,b){const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(d/.5);for(let i=1;i<n;i++)if(!free_(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;return true}
 const prev=new Int32Array(W*D);
@@ -703,9 +703,9 @@ function clearWay(p,x,z){const y=p.y||0,d=Math.hypot(x-p.x,z-p.z)||1,ox=-(z-p.z)
 // boshqa botlar bormayotgan tomonni tanlaydi
 function farNode(p,id){let best=null,bs=-1;for(let i=0;i<8;i++){const n=randNode();let m=60;for(const[j,o]of Object.entries(P))if(j!=id&&o.bot&&o.wp)m=Math.min(m,Math.hypot(n.x-o.wp.x,n.z-o.wp.z));if(m>bs){bs=m;best=n}}return best}
 function botStep(dt){const all=Object.entries(P);for(const[id,p]of all){if(!p.bot)continue;p.hurtT+=dt;
-  if(p.hp<=0){p.dead=(p.dead??(MODE=='tdm'?4:8))-dt;if(p.dead<=0){p.dead=undefined;p.hp=100;Object.assign(p,MODE=='tdm'?spawnAt(p.team):{x:me.x+1,z:me.z+1});p.path=[];p.mag=30;p.rl=0;p.last=p.cover=null}continue}
+  if(p.hp<=0){p.dead=(p.dead??(MODE=='tdm'?4:8))-dt;if(p.dead<=0){p.dead=undefined;p.hp=100;Object.assign(p,MODE=='tdm'?spawnAt(p.team):{x:me.x+1,z:me.z+1});p.path=[];p.mag=MODE=='zm'?G[p.gun][3]:30;p.rl=0;p.last=p.cover=null}continue}
   if(p.hurtT>4)p.hp=Math.min(100,p.hp+20*dt);if(p.mag==null)p.mag=30;
-  if(p.rl>0){p.rl-=dt;if(p.rl<=0)p.mag=30}
+  if(p.rl>0){p.rl-=dt;if(p.rl<=0){if(MODE=='zm'){const n=Math.min(G[p.gun][3]-p.mag,p.res??96);p.mag+=n;p.res=(p.res??96)-n}else p.mag=30}}
   const foes=MODE=='tdm'?[[myId(),me],...all].filter(([i,q])=>i!=id&&q.hp>0&&teamOf(i)!=p.team):Object.entries(Z).map(([i,z])=>[+i,z]);
   // nishon: yaqin, yarador va o'ziga otayotgani afzal
   let tgt=null,best=1e9,dist_=0;for(const f of foes){const q=f[1],d=Math.hypot(q.x-p.x,q.z-p.z);if(d>55)continue;if(MODE=='tdm'&&window.inView&&!inView(p,q)&&!(f[0]===p.foe&&p.hurtT>.6&&p.hurtT<3))continue;const sc=d+(q.hp||100)*.08-(f[0]===p.foe&&p.hurtT<3?15:0);if(sc<best&&los(p,q)){best=sc;tgt=f;dist_=d}}
@@ -714,9 +714,9 @@ function botStep(dt){const all=Object.entries(P);for(const[id,p]of all){if(!p.bo
   const low=p.hp<40,hide=low||p.rl>0;
   if(tgt){const q=tgt[1];p.last={x:q.x,z:q.z,y:q.y||0};p.lt=5;const df=turn(q.x,q.z,9);p.seen+=dt;
    if(hide&&!p.cover){for(let i=0;i<30;i++){const c={x:p.x+(Math.random()-.5)*14,z:p.z+(Math.random()-.5)*14};if(MODE=='tdm'){if(!NAV)navBuild();const n=nearNode({x:c.x,z:c.z,y:p.y});if(!n)continue;c.x=n.x;c.z=n.z;c.y=n.y}if(free_(c.x,c.z)&&!los(c,q)){p.cover=c;p.pt=0;break}}}
-   if(p.seen>(p.sn?1.2:.45)&&df<.25&&p.cd<=0&&!(p.rl>0)){p.mag--;p.burst=(p.burst||0)+1;p.cd=p.sn?2.2:p.gun==1||p.gun==2?1:p.burst%5?.12:.3+Math.random()*.35;p.shot=.08;if(p.mag<=0)p.rl=1.8;
+   if(p.seen>(p.sn?1.2:.45)&&df<.25&&p.cd<=0&&!(p.rl>0)&&(MODE!='zm'||p.mag>0)){p.mag--;p.burst=(p.burst||0)+1;p.cd=p.sn?2.2:p.gun==1||p.gun==2?1:p.burst%5?.12:.3+Math.random()*.35;p.shot=.08;if(p.mag<=0)p.rl=1.8;
     const hit=Math.random()<(window.moveFactor?moveFactor(q):1)*(p.sn?.55:Math.max(.14,.52-dist_*.008+(p.cr?.08:0))),a=new T.Vector3(p.x,(p.y||0)+1.3,p.z),b=new T.Vector3(q.x+(hit?0:(Math.random()-.5)*2),(q.y||0)+1.2,q.z+(hit?0:(Math.random()-.5)*2));
-    tracer(a,b);const bw=hit?null:botWall(a,b);if(bw)wallSnd(bw);const bk='g'+GS[p.gun??4];sendShot({t:'sh',k:bk,x:p.x,z:p.z,w:bw});const dm=Math.hypot(p.x-me.x,p.z-me.z);play(bk,Math.min(.5,3/(dm+3)));if(hit){if(MODE=='tdm')hurt(tgt[0],p.sn?60:p.gun==1||p.gun==2?(dist_<12?40:8):13,id);else damage(tgt[0],30,{send(){}})}}
+    tracer(a,b);const bw=hit?null:botWall(a,b);if(bw)wallSnd(bw);const bk='g'+GS[p.gun??4];sendShot({t:'sh',k:bk,x:p.x,z:p.z,w:bw});const dm=Math.hypot(p.x-me.x,p.z-me.z);play(bk,Math.min(.5,3/(dm+3)));if(hit){if(MODE=='tdm')hurt(tgt[0],p.sn?60:p.gun==1||p.gun==2?(dist_<12?40:8):13,id);else damage(tgt[0],30,{send(m){p.pts=(p.pts??500)+(m.p||0);p.k=(p.k|0)+(m.k||0)}})}}
    if(!p.cover){p.st=(p.st||0)-dt;if(p.st<=0){p.st=.5+Math.random();p.sd=[-1,0,1][Math.random()*3|0]}
     if(dist_>18&&!p.sd)p.cr=true;
     const v=2.4*dt,sx=Math.cos(p.yaw)*p.sd,sz=-Math.sin(p.yaw)*p.sd;if(MODE=='tdm'?walk(p.x,p.z,p.y||0,p.x+sx,p.z+sz)!=null:free_(p.x+sx,p.z+sz))move(p,sx*v,sz*v);else p.sd=-p.sd;
