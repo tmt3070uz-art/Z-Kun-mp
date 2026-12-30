@@ -1,7 +1,7 @@
 // Yaxta xaritasi, BuShaxar tug'ilish nuqtalari, Botqoqda zombi yo'l topishi va derazalar
 (()=>{
 // ---- Yaxta ----
-const yId=PMAPS.push({n:'Yaxta',r:[-58.5,59.8,-13.5,14.1],runs:[],a:[-48.5,0],b:[48.5,0],m:[],col:[{p:YAXTA_COL}],climb:1})-1;
+const yId=PMAPS.push({n:'Yaxta',r:[-70,70,-24,24],runs:[],a:[-48.5,0],b:[48.5,0],m:[],col:[{p:YAXTA_COL}],climb:1})-1;
 const mp=$('mp'),btn=mp.appendChild(document.createElement('button'));btn.dataset.v=yId;btn.textContent='Yaxta';
 btn.onclick=()=>{for(const o of mp.children)o.classList.toggle('sel',o===btn);selMap=yId};
 const lm=loadMap;loadMap=function(i){if(mapLoaded)return;lm(i);if(i!==yId)return;
@@ -10,20 +10,42 @@ const lm=loadMap;loadMap=function(i){if(mapLoaded)return;lm(i);if(i!==yId)return
  for(let k=0;k<v.length;k+=9){const c=Math.floor(v[k]/400)+','+Math.floor(v[k+2]/400);const a=ch[c]||(ch[c]=[]);for(let n=0;n<9;n++)a.push(v[k+n]/100)}
  const mat=new T.MeshBasicMaterial({side:2,visible:false});
  for(const a of Object.values(ch)){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeBoundingSphere();const m=new T.Mesh(g,mat);m.visible=false;m.updateMatrixWorld();S.add(m);walls.push(m)}
- const p=spawnAt(0);START.x=me.x=p.x;START.z=me.z=p.z;me.y=p.y;VIS('yaxta.js?r=4','YAXTA_GZ');sea()};
+ ground.visible=false;findSpawns();const p=spawnAt(0);START.x=me.x=p.x;START.z=me.z=p.z;me.y=p.y;VIS('yaxta.js?r=4','YAXTA_GZ');sea()};
 // dengiz: takrorlanadigan to'lqin rasmi, sekin oqadi
 function sea(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#14527e';g.fillRect(0,0,128,128);
  for(let i=0;i<150;i++){g.strokeStyle=['#1b6596','#0f4369','#2a7aa8'][i%3];g.lineWidth=2;const x=Math.random()*128,y=Math.random()*128,l=6+Math.random()*14;
   for(const ox of[-128,0,128]){g.beginPath();g.moveTo(x+ox,y);g.quadraticCurveTo(x+ox+l/2,y-4,x+ox+l,y);g.stroke()}}
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(100,100);
- const m=new T.Mesh(new T.PlaneGeometry(1400,1400),new T.MeshBasicMaterial({map:t,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=-3.1;
+ const m=new T.Mesh(new T.PlaneGeometry(1400,1400),new T.MeshBasicMaterial({map:t,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=-2.9;
  m.onBeforeRender=()=>{t.offset.x=performance.now()*4e-5%1};S.add(m)}
 // botlarning ko'rish tekshiruvi 0,25 s eslab qolinadi (qotishlarning oldini oladi)
 const seenL=new Map();let cleared=0;const los0=los;los=(a,b)=>{if(!mapLoaded)return los0(a,b);
  const now=performance.now();if(now-cleared>250){seenL.clear();cleared=now}
  const k=[a.x,a.y||0,a.z,b.x,b.y||0,b.z].map(Math.round).join();let v=seenL.get(k);if(v===undefined)seenL.set(k,v=los0(a,b));return v};
-const sa=spawnAt;spawnAt=t=>{if(!mapLoaded||mapI!==yId)return sa(t);const bx=t?48.5:-48.5;
- for(let i=0;i<80;i++){const x=bx+(Math.random()-.5)*5,z=(Math.random()-.5)*7,y=floorAt(x,z,.6);if(!blocked(x,z,y))return{x,z,y}}return{x:bx,z:0,y:0}};
+// paluba ustidami? (ostida pol uchburchagi bormi)
+function deck1(x,z){return phCell(x,z).some(t=>{if(!t.f)return false;const d=(t[5]-t[8])*(t[0]-t[6])+(t[6]-t[3])*(t[2]-t[8]);if(!d)return false;
+ const a=((t[5]-t[8])*(x-t[6])+(t[6]-t[3])*(z-t[8]))/d,b=((t[8]-t[2])*(x-t[6])+(t[0]-t[6])*(z-t[8]))/d,c=1-a-b;return a>-.01&&b>-.01&&c>-.01&&a*t[1]+b*t[4]+c*t[7]>-.6})}
+const onDeck=(x,z)=>deck1(x,z)||deck1(x+.25,z)||deck1(x-.25,z)||deck1(x,z+.25)||deck1(x,z-.25);
+const onY=()=>mapLoaded&&mapI===yId;
+// tug'ilish joylari: asosiy palubaning eng katta bog'langan qismidan, atrofi ochiq nuqtalar
+let SPW=[[],[]];
+function findSpawns(){const seen=new Set();let best=[];
+ for(let sx=-80;sx<=80;sx+=10)for(const sz of[-12,-6,0,6,12]){const sy=floorAt(sx*.5,sz*.5,.3);if(seen.has(sx+','+sz)||!onDeck(sx*.5,sz*.5)||blocked(sx*.5,sz*.5,sy))continue;
+  const comp=[],q=[[sx,sz,sy]];seen.add(sx+','+sz);
+  while(q.length){const[i,k,h]=q.pop();comp.push([i*.5,k*.5,h]);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const I=i+a,K=k+b,key=I+','+K;if(seen.has(key))continue;const x=I*.5,z=K*.5;if(!onDeck(x,z))continue;const v=floorAt(x,z,h);if(h-v>.7||blocked(x,z,v))continue;seen.add(key);q.push([I,K,v])}}
+  if(comp.length>best.length)best=comp}
+ const open=([x,z,h])=>h<.7&&[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].every(([a,b])=>onDeck(x+a*1.2,z+b*1.2)&&!blocked(x+a*1.2,z+b*1.2,h)&&!blocked(x+a*.6,z+b*.6,h));
+ const L=best.filter(open);SPW=[L.filter(p=>p[0]>-42&&p[0]<-33),L.filter(p=>p[0]>35&&p[0]<44)]}
+const sa=spawnAt;spawnAt=t=>{if(!onY())return sa(t);const L=SPW[t?1:0];if(!L.length)return{x:0,z:0,y:0};const[x,z,y]=L[Math.random()*L.length|0];return{x,z,y}};
+// botlar suv ustidan yurmaydi
+const wk=walk;walk=function(ax,az,y,bx,bz){if(onY()&&!onDeck(bx,bz))return null;return wk(ax,az,y,bx,bz)};
+// suvga tushgan o'yinchi cho'kadi va 2 soniyada o'ladi
+let wet=null;const st1=step;step=function(dt){st1(dt);if(!onY()||me.hp<=0){if(me.hp>0)wet=null;return}
+ if(!wet){if((me.y||0)>.3||onDeck(me.x,me.z))return;wet={x:me.x,z:me.z,t:0};play('land',1)}
+ wet.t+=dt;me.x=wet.x;me.z=wet.z;me.y=Math.max(-3.4,-wet.t*7);C.position.set(me.x,me.y+1.6,me.z);
+ if(wet.t>=2){wet=null;me.hp=0;me.dn++;firing=false;deadT=4;const m=myName+' suvga cho‘kdi';feed(m);if(isHost)conns.forEach(c=>c.send({t:'kf',m}));else if(hostC)hostC.send({t:'drown',m})}};
+// xona egasi mehmonning cho'kkanini hammaga e'lon qiladi
+const heardW=new WeakSet();setInterval(()=>{if(onY()&&isHost)for(const c of conns)if(!heardW.has(c)){heardW.add(c);c.on('data',d=>{if(d.t=='drown'){feed(d.m);conns.forEach(o=>o!==c&&o.send({t:'kf',m:d.m}))}})}},1000);
 
 // ---- Botqoq: yo'l to'ri ----
 // xarita sozlamalari; boshqa fayllar o'z xaritasini ZNAV ga qo'shadi
