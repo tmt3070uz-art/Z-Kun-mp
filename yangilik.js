@@ -141,6 +141,14 @@ function bridgeSeeds(){SP=[];const own=cfg().spawns;
  if(fy>2.5&&!blocked(i*STEP,k*STEP,fy))SP.push(node(i,k,fy))}}
 const sp=spawnPoint;spawnPoint=function(p){if(!here())return sp(p);if(!dist)flowZ();
  const ok=SP.filter(n=>dist[n]<1e9),L=ok.length?ok:SP;if(!L.length)return sp(p);const n=N[L[Math.random()*L.length|0]];return{x:n.x,z:n.z,y:n.y}};
+// botlar uchun sandiqqacha yo'l (derazadan sakramaydi, yopiq eshikdan o'tmaydi)
+const paths=new WeakMap();
+window.zPath=(p,c)=>{if(!here()||head<N.length)return null;let f=paths.get(c);
+ if(!f||f.len!==N.length||performance.now()-f.at>2000){const D=new Map(),t=nearest(c.x,c.z,0);if(t===undefined)return null;D.set(t,0);const Q=[t];
+  for(let h=0;h<Q.length;h++){const n=Q[h];for(const e of N[n].r){if(D.has(e.from)||e.c>1||(e.d!==undefined&&!doors[e.d].open))continue;D.set(e.from,D.get(n)+1);Q.push(e.from)}}
+  paths.set(c,f={D,len:N.length,at:performance.now()})}
+ let n=nearest(p.x,p.z,p.y||0),d=f.D.get(n);if(d===undefined)return null;
+ for(let k=0;k<2;k++){const e=N[n].e.find(e=>f.D.get(e.to)<d);if(!e)break;n=e.to;d=f.D.get(n)}return N[n]};
 // mehmon telefonlarda ham taxtalar sinadi
 const seen=new WeakSet();setInterval(()=>{if(here()&&!isHost&&hostC&&!seen.has(hostC)){seen.add(hostC);hostC.on('data',m=>{if(m.t=='wb')show(m.o,m.hp);if(m.t=='door')openDoor(m.k);if(m.t=='doors')m.o.forEach(openDoor)})}
  if(here()&&isHost){for(const c of conns){if(!seen.has(c)){seen.add(c);c.on('data',m=>{if(m.t=='door'){openDoor(m.k);conns.forEach(o=>o!==c&&o.send(m))}})}c.send({t:'doors',o:doors.flatMap((d,k)=>d.open?[k]:[])})}}},1000);

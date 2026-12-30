@@ -96,7 +96,7 @@ rb.onclick=()=>{if(pan.style.display=='block'){pan.style.display='none';return}p
 const pk=a=>pick(a.filter(t=>!(MODE=='zm'?/raqib|Ular zo/i:/zombi/i).test(t)));
 const used=[],NOW_=['help','coming','open','ray','thanks'];
 const fresh=a=>{const v=a.filter(t=>VO[t]),b=v.length?v:a,c=b.filter(t=>!used.includes(t)),t=pk(c.length?c:b);used.push(t);if(used.length>15)used.shift();return t};
-const sayK=k=>{if(!NOW_.includes(k)&&Date.now()-last<9000)return;if((k=='reload'||k=='bigReload')&&Math.random()>.35)return;const t=fresh(L[k]);if(t)say(t)};
+const sayK=k=>{return;if(!NOW_.includes(k)&&Date.now()-last<9000)return;if((k=='reload'||k=='bigReload')&&Math.random()>.35)return;const t=fresh(L[k]);if(t)say(t)};
 const heard1=heard;heard=function(who,i){heard1(who,i);const p=Object.values(P).find(p=>p.bot&&p.name==NAME);
  if(who=='Siz'&&i==0&&p&&p.hp>0){p.help=Date.now()+20000;setTimeout(()=>sayK('coming'),700)}};
 let S0={},streak=0,bStreak=0,cool={};
@@ -116,10 +116,6 @@ setInterval(()=>{if(!on){S0={};return}const p=Object.values(P).find(p=>p.name==N
  if(MODE=='tdm'){const d=score[myTeam]-score[1-myTeam];once('win',d>=5,60000);once('lose',d<=-5,60000);
   once('sniper',me.hp<o.mhp&&Object.values(P).some(q=>q.team!=myTeam&&q.hp>0&&Math.hypot(q.x-me.x,q.z-me.z)>22),25000)}
  if(isHost&&MODE=='zm'&&p.hp>0){
-  const c=shops.filter(s=>s.cost==1200).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];if(c&&!p.chest&&Date.now()>(p.next||0)&&Math.hypot(c.x-me.x,c.z-me.z)<60){p.chest=c;p.until=Date.now()+30000}
-  if(p.chest&&Date.now()>p.until){p.chest=null;p.next=Date.now()+30000}
-  if(p.chest&&Math.hypot(p.x-p.chest.x,p.z-p.chest.z)<2.6){const g=1+Math.random()*11|0;p.gun=g;p.mag=30;setGuns(p.g,g,-1);p.chest.open=1.5;p.chest=null;p.next=Date.now()+45000;
-   sayK('open');if(g==9&&me.gun!=9)setTimeout(()=>sayK('ray'),3000)}
   if(me.hp<=0&&p.help>Date.now()){const d=Math.hypot(me.x-p.x,me.z-p.z);
    if(d>2){move(p,(me.x-p.x)/d*1.5,(me.z-p.z)/d*1.5);helpT=0}else if(++helpT>=4){helpT=0;p.help=0;me.hp=50}}}
  S0={k:me.k,dn:me.dn,hp:p.hp,bk:p.k|0,mhp:me.hp}},500);

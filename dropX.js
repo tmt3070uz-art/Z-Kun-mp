@@ -9,5 +9,5 @@ const dm=damage;damage=function(id,hp,who){const z=Z[id],p=z&&z.g.position.clone
 const seen=new WeakSet();
 setInterval(()=>{if(!isHost&&hostC&&!seen.has(hostC)){seen.add(hostC);hostC.on('data',m=>{if(m.t=='dr')add(m.id,m.k,m.x,m.y,m.z);if(m.t=='drx'){del(m.id);if(m.k===0)full()}})}
  for(const d of[...D]){d.m.rotation.y+=.15;if(Date.now()>d.end){del(d.id);continue}if(!isHost)continue;
-  if(![me,...Object.values(P)].some(p=>{const q=p===me||!p.g?p:p.g.position;return p.hp>0&&Math.hypot(q.x-d.m.position.x,q.z-d.m.position.z)<1.3}))continue;
+  if(![me,...Object.values(P)].some(p=>{const q=p===me||!p.g?p:p.g.position;return p.hp>0&&!(p.bot&&!d.k)&&Math.hypot(q.x-d.m.position.x,q.z-d.m.position.z)<1.3}))continue;
   del(d.id);all({t:'drx',id:d.id,k:d.k});if(d.k){for(const id in Z)kill(id);left=0}else full()}},50)})();
